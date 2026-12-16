@@ -90,9 +90,23 @@ function loadRoomCatalog() {
 
 const inventoryCatalog = loadInventoryCatalog();
 const roomCatalog = loadRoomCatalog();
-const inventoryCommandTypes = new Set(['create_equipment', 'update_equipment', 'delete_equipment']);
+const inventoryCommandTypes = new Set(['create_equipment', 'update_equipment', 'delete_equipment', 'import_equipment']);
 const roomCommandTypes = new Set(['create_room', 'update_room', 'delete_room']);
 const equipmentStatuses = new Set(['Tốt', 'Hư hỏng', 'Bảo trì', 'Sửa chữa', 'Thanh lý']);
+const equipmentCategories = [
+  'Khám nghiệm hiện trường',
+  'Giám định kỹ thuật hình sự',
+  'Phương tiện kỹ thuật phòng, chống tội phạm',
+  'Phương tiện khác'
+];
+function suggestedEquipmentCategory(asset) {
+  const name = String(asset.name || '').toLocaleLowerCase('vi');
+  const id = String(asset.id || '').toUpperCase();
+  if (/^A-STT-0(18|19|20|21|22|23|24|25|26|27|28)$/.test(id) || /báo động|đầu báo|camera ip|camera thân dài|camera tròn|định vị gps/.test(name)) return equipmentCategories[2];
+  if (/^A-STT-0(17|29|30|31|32)$/.test(id) || /kính hiển vi|giám định|phân tích|giải mã điện thoại|nhận dạng khuôn mặt/.test(name)) return equipmentCategories[1];
+  if (/mô hình giải phẫu|đồng hồ đo điện/.test(name)) return equipmentCategories[3];
+  return equipmentCategories[0];
+}
 const roomStatuses = new Set(['Tốt', 'Đang bảo trì', 'Ngừng hoạt động']);
 const activeLoanStatuses = new Set([
   'pending_manager', 'pending_leader', 'leader_opinion_returned',
@@ -363,7 +377,9 @@ function inventoryRecordValue(payload, existing = null, { creating = false } = {
   const qty = equipmentQuantityValue(payload.qty ?? payload.quantity ?? existing?.qty, { minimum: creating ? 1 : 0 });
   const status = equipmentStatusValue(payload.status, existing?.status || 'Tốt');
   const note = textValue(payload.note == null ? existing?.note : payload.note, 'note', { max: 2000 });
-  return { name, model, room, qty, status, note };
+  const category = textValue(payload.category == null ? (existing?.category || suggestedEquipmentCategory({ name, id: existing?.id })) : payload.category, 'category', { required: true, max: 100 });
+  fail(!equipmentCategories.includes(category), 400, 'VALIDATION_ERROR', 'Loại phương tiện không hợp lệ.', { field: 'category' });
+  return { name, model, room, qty, status, note, category };
 }
 
 function loanEquipmentLists(loan) {
@@ -610,6 +626,32 @@ function applyInventoryCommand(state, command, actorId, actor, payload, now) {
   let inventoryItem = null;
   let assetId = '';
   let details = {};
+
+  if (command.type === 'import_equipment') {
+    const rows = payload.rows;
+    fail(!Array.isArray(rows) || rows.length < 1 || rows.length > 200, 400, 'VALIDATION_ERROR', 'Mỗi lần nhập phải có từ 1 đến 200 phương tiện.', { field: 'rows' });
+    const fingerprints = new Set(state.inventory.map((asset) => [asset.name, asset.model, asset.room].map((value) => String(value || '').trim().toLocaleLowerCase('vi')).join('\u0000')));
+    const rooms = new Set((state.rooms || []).map((room) => room.name));
+    const inventoryItems = [];
+    for (const [index, row] of rows.entries()) {
+      fail(!row || typeof row !== 'object' || Array.isArray(row), 400, 'VALIDATION_ERROR', `Dòng ${index + 1} không hợp lệ.`, { row: index + 1 });
+      const values = inventoryRecordValue(row, null, { creating: true });
+      fail(!rooms.has(values.room), 400, 'VALIDATION_ERROR', `Dòng ${index + 1}: phòng không có trong danh mục.`, { row: index + 1, field: 'room' });
+      const fingerprint = [values.name, values.model, values.room].map((value) => value.toLocaleLowerCase('vi')).join('\u0000');
+      fail(fingerprints.has(fingerprint), 409, 'EQUIPMENT_DUPLICATE', `Dòng ${index + 1}: phương tiện đã có trong danh mục hoặc trùng trong tệp.`, { row: index + 1 });
+      fingerprints.add(fingerprint);
+      const id = nextEquipmentId(state);
+      const item = { id, ...values, custom: true, createdAt: now, updatedAt: now };
+      state.inventory.push(item);
+      inventoryItems.push(item);
+    }
+    state.version += 1;
+    state.updatedAt = now;
+    const event = createInventoryEvent(state, command, actorId, actor, '', {
+      action: 'import', count: inventoryItems.length, assetIds: inventoryItems.map((item) => item.id)
+    }, now);
+    return { inventoryItems, event };
+  }
 
   if (command.type === 'create_equipment') {
     const requestedId = textValue(payload.assetId || payload.id, 'assetId', { max: 50 }).toUpperCase();
@@ -998,6 +1040,7 @@ function validateLoadedState(value) {
       qty,
       status,
       note: String(asset.note || '').trim(),
+      category: equipmentCategories.includes(asset.category) ? asset.category : suggestedEquipmentCategory(asset),
       custom: Boolean(asset.custom),
       ...(asset.createdAt ? { createdAt: asset.createdAt } : {}),
       ...(asset.updatedAt ? { updatedAt: asset.updatedAt } : {})
@@ -1084,6 +1127,9 @@ function executeCommand(currentState, inputCommand) {
       inventoryItem: duplicate.entityId
         ? clone(current.inventory.find((item) => item.id === duplicate.entityId) || null)
         : null,
+      ...(duplicate.type === 'import_equipment' ? {
+        inventoryItems: clone((duplicate.details?.assetIds || []).map((id) => current.inventory.find((item) => item.id === id)).filter(Boolean))
+      } : {}),
       event: clone(duplicate),
       state: current
     };
@@ -1107,6 +1153,7 @@ function executeCommand(currentState, inputCommand) {
   };
   if (result.loan) response.loan = clone(result.loan);
   if (Object.prototype.hasOwnProperty.call(result, 'inventoryItem')) response.inventoryItem = clone(result.inventoryItem);
+  if (Object.prototype.hasOwnProperty.call(result, 'inventoryItems')) response.inventoryItems = clone(result.inventoryItems);
   if (Object.prototype.hasOwnProperty.call(result, 'roomItem')) response.roomItem = clone(result.roomItem);
   return response;
 }
@@ -1212,6 +1259,26 @@ async function route(req, res) {
     fail(req.method !== 'POST', 405, 'METHOD_NOT_ALLOWED', 'Chỉ hỗ trợ POST /api/commands.');
     const command = await readRequestJson(req);
     json(res, 200, await enqueueCommand(command));
+    return;
+  }
+
+  if (pathname === '/api/equipment-import-preview') {
+    fail(req.method !== 'POST', 405, 'METHOD_NOT_ALLOWED', 'Chỉ hỗ trợ POST xem trước danh sách phương tiện.');
+    const { parseEquipmentFile, maxFileBytes } = require('./_equipment-import.cjs');
+    const chunks = [];
+    let size = 0;
+    for await (const chunk of req) {
+      size += chunk.length;
+      fail(size > maxFileBytes, 413, 'BODY_TOO_LARGE', 'Tệp không được vượt quá 4 MB.');
+      chunks.push(chunk);
+    }
+    let filename = 'danh-sach.txt';
+    try { filename = path.basename(decodeURIComponent(String(req.headers['x-file-name'] || filename))); } catch { /* parser rejects unknown extension */ }
+    try {
+      json(res, 200, { ok: true, ...(await parseEquipmentFile(Buffer.concat(chunks), filename)) });
+    } catch (error) {
+      throw new ApiError(400, 'IMPORT_PARSE_ERROR', error.message || 'Không thể đọc danh sách phương tiện.');
+    }
     return;
   }
 

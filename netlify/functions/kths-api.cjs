@@ -10,6 +10,7 @@ const {
   executeCommand,
   validateLoadedState
 } = require('./_workflow-core.cjs');
+const { parseEquipmentFile, maxFileBytes } = require('./_equipment-import.cjs');
 
 const stateId = 'main';
 const maxUploadBytes = 5 * 1024 * 1024;
@@ -305,6 +306,21 @@ async function route(event) {
   if (endpoint === 'session') {
     if (method !== 'GET') throw new ApiError(405, 'METHOD_NOT_ALLOWED', 'Chỉ hỗ trợ GET /api/session.');
     return json(200, { ok: true, profile: publicProfile(auth.profile) });
+  }
+
+  if (endpoint === 'equipment-import-preview') {
+    if (method !== 'POST') throw new ApiError(405, 'METHOD_NOT_ALLOWED', 'Chỉ hỗ trợ POST xem trước danh sách phương tiện.');
+    if (auth.staffKey !== 'huan' || auth.profile.access_role !== 'manager') {
+      throw new ApiError(403, 'FORBIDDEN', 'Chỉ Trần Xuân Huấn được nhập danh sách phương tiện.');
+    }
+    const filename = safeOriginalName(event.headers?.['x-file-name'] || event.headers?.['X-File-Name'], '.txt');
+    const buffer = Buffer.from(event.body || '', event.isBase64Encoded ? 'base64' : 'utf8');
+    if (buffer.length > maxFileBytes) throw new ApiError(413, 'BODY_TOO_LARGE', 'Tệp không được vượt quá 4 MB.');
+    try {
+      return json(200, { ok: true, ...(await parseEquipmentFile(buffer, filename)) });
+    } catch (error) {
+      throw new ApiError(400, 'IMPORT_PARSE_ERROR', error.message || 'Không thể đọc danh sách phương tiện.');
+    }
   }
 
   if (endpoint === 'commands') {
