@@ -31,6 +31,7 @@ Gói khởi tạo sẵn đúng 5 phòng thực hành cùng công năng và sức
 2. Cách khuyến nghị: đưa toàn bộ thư mục lên một Git repository, sau đó chọn **Add new site > Import an existing project** trong Netlify. Không kéo riêng `site` vào Netlify Drop vì cách đó không đóng gói Functions.
 3. Hoặc dùng Netlify CLI tại thư mục này: `npx netlify deploy --build --prod`.
 4. Netlify tự đọc `netlify.toml`: publish directory là `site`, functions directory là `netlify/functions`.
+   Giữ `package.json` và `package-lock.json` ở thư mục gốc để Netlify cài các thư viện đọc tài liệu khi build.
 5. Trong Site configuration > Environment variables, đặt:
    - `SUPABASE_URL`: URL project Supabase.
    - `SUPABASE_SERVICE_ROLE_KEY`: service-role key của project.
@@ -42,10 +43,24 @@ Không đặt service-role key trong `site`, `deploy-config.js` hoặc biến b�
 
 ## 3. Kiểm tra sau deploy
 
-- Mở giao diện, chọn người dùng và nhập mật khẩu. Khi chưa đăng nhập, `https://TEN-SITE.netlify.app/api/state` phải trả `401` thay vì lộ dữ liệu.
+- Mở giao diện: dữ liệu có thể xem trước khi đăng nhập; lệnh thêm/sửa/xóa, duyệt, giao và trả vẫn yêu cầu mật khẩu.
+- Khi chưa đăng nhập, `POST https://TEN-SITE.netlify.app/api/commands` phải trả `401`.
 - Tạo một phiếu thử. Trình duyệt đang thao tác cập nhật ngay từ phản hồi lệnh; trình duyệt khác nhận thay đổi qua Supabase Realtime mà không chờ vòng polling 3 giây.
 - Thêm hoặc sửa một phòng bằng tài khoản Huấn, sau đó mở cùng site trên điện thoại. Danh mục phòng và các chỉ số Tổng quan phải giống nhau trên hai thiết bị.
 - Tải lại trang; phiếu vừa tạo vẫn phải còn.
+
+### Nhập danh sách phương tiện từ tài liệu
+
+Danh mục phương tiện có bốn nhóm: **Khám nghiệm hiện trường**, **Giám định kỹ thuật hình sự**, **Phương tiện kỹ thuật phòng, chống tội phạm**, **Phương tiện khác**. Bản ghi cũ được gợi ý nhóm theo tên và mã phương tiện khi tải; cán bộ quản lý có thể mở **Chỉnh sửa** để phân loại lại. Số lượng, mã phương tiện và lịch sử mượn–trả được giữ nguyên. Bộ lọc **Loại** dùng bốn nhóm này.
+
+Trong **Tạo phiếu mượn → Phương tiện**, bốn nhóm hiển thị thành bốn mục trên cùng một hàng. Bấm từng mục để chọn phương tiện và số lượng; lựa chọn ở các nhóm khác vẫn được giữ và cộng vào cùng phiếu. Trên điện thoại, kéo ngang hàng nhóm để xem đủ bốn mục.
+
+1. Đăng nhập tài khoản Trần Xuân Huấn, mở **Phương tiện → Thêm phương tiện → Tải danh sách từ tệp**.
+2. Chọn tệp Excel `.xlsx/.xls`, Word `.docx/.doc`, PDF có lớp chữ, hoặc `.csv/.tsv/.txt` (tối đa 4 MB, 200 dòng mỗi lần).
+3. Bảng nguồn cần có hàng tiêu đề: **Phương tiện**, **Model/Hãng sản xuất/Xuất xứ**, **Phòng**, **Tổng**, **Tình trạng**. Có thể thêm cột **Loại phương tiện** và tách Model, Hãng sản xuất, Xuất xứ thành các cột riêng. Nếu thiếu loại, màn xem trước sẽ gợi ý để bạn kiểm tra. Danh sách phòng phải trùng danh mục phòng hiện có.
+4. Kiểm tra và sửa các ô báo lỗi ở màn xem trước, rồi bấm **Nhập danh sách**. Mọi dòng được lưu cùng lúc; dòng trùng tên + model + phòng sẽ bị chặn.
+
+PDF ảnh quét không có văn bản cần được nhận dạng chữ trước hoặc chuyển sang Excel/Word. Chức năng này không cần chạy thêm SQL; quyền nhập được kiểm tra ở Netlify Function và trong lệnh ghi dữ liệu.
 
 ### Cách phân quyền
 
@@ -58,7 +73,7 @@ Không đặt service-role key trong `site`, `deploy-config.js` hoặc biến b�
 
 Bản online lưu phòng, phương tiện và phiếu trong cùng document `kths_app_state` trên Supabase. Nếu trình duyệt máy tính đang có dữ liệu phòng từ bản cũ lưu bằng `localStorage`, sau khi redeploy hãy mở trang trên máy tính, chọn Trần Xuân Huấn và nhập mật khẩu một lần. Ứng dụng sẽ nhập các phòng cũ lên Supabase; điện thoại nhận dữ liệu chung trong lần đồng bộ kế tiếp.
 
-Nếu project Supabase đã có dòng `main` với danh mục 3 phòng cũ, redeploy sẽ không tự ghi đè dữ liệu đang vận hành. Sau khi sao lưu, chạy `supabase/update-canonical-rooms.sql` một lần trong SQL Editor. Script này chỉ thay danh mục phòng bằng 5 phòng chuẩn; toàn bộ phiếu, lịch sử xử lý, phương tiện, người dùng và bộ đếm mã phiếu được giữ nguyên.
+Nếu project Supabase đã có dòng `main` với thông tin phòng cũ, redeploy sẽ không tự ghi đè dữ liệu đang vận hành. Thông tin chuẩn là: Phòng 1 - CS155 (Trung tâm KTPCTP, 10 học viên); Phòng 2 - CS155 (Phòng máy tính, 20); Phòng 3 - CS155 (**Thực hành giám định KTHS**, 20); Phòng 1 - CS200 (Phòng học CLC, 20); Phòng 2 - CS200 (Thực hành KNHT, 10). Sau khi sao lưu, chạy `supabase/update-canonical-rooms.sql` một lần trong SQL Editor. Script này chỉ thay danh mục phòng bằng 5 thông tin chuẩn; toàn bộ phiếu, lịch sử xử lý, phương tiện, người dùng và bộ đếm mã phiếu được giữ nguyên.
 
 Trên điện thoại, dùng nút menu ở góc trái thanh trên cùng để mở Tổng quan, Phòng thực hành, Phương tiện, Quản lý Mượn - Trả và Thống kê - Báo cáo.
 
