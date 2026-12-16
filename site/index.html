@@ -145,7 +145,7 @@
             </article>
 
             <article class="panel loans-panel">
-              <div class="panel-header"><h2>Phương tiện trong danh mục</h2><button class="link-button" data-toast="Đã mở danh sách phương tiện">Xem tất cả</button></div>
+              <div class="panel-header"><h2>Phương tiện theo nhóm</h2><button class="link-button" data-toast="Đã mở danh sách phương tiện">Xem tất cả</button></div>
               <div class="loan-list" id="overviewAssetRows"></div>
             </article>
           </section>
@@ -346,9 +346,15 @@
               <section class="borrow-equipment-section" aria-labelledby="borrowEquipmentHeading">
                 <div class="borrow-section-heading"><h2 id="borrowEquipmentHeading">Phương tiện <span aria-hidden="true">*</span></h2></div>
                 <div class="borrow-equipment-picker" id="borrowEquipmentPicker">
+                  <div class="borrow-equipment-groups" id="borrowEquipmentGroups" role="group" aria-label="Chọn nhóm phương tiện">
+                    <button type="button" class="borrow-equipment-group is-active" data-borrow-category="Khám nghiệm hiện trường" aria-pressed="true"><span>Khám nghiệm hiện trường</span><small>0 đã chọn</small></button>
+                    <button type="button" class="borrow-equipment-group" data-borrow-category="Giám định kỹ thuật hình sự" aria-pressed="false"><span>Giám định kỹ thuật hình sự</span><small>0 đã chọn</small></button>
+                    <button type="button" class="borrow-equipment-group" data-borrow-category="Phương tiện kỹ thuật phòng, chống tội phạm" aria-pressed="false"><span>Phương tiện kỹ thuật phòng, chống tội phạm</span><small>0 đã chọn</small></button>
+                    <button type="button" class="borrow-equipment-group" data-borrow-category="Phương tiện khác" aria-pressed="false"><span>Phương tiện khác</span><small>0 đã chọn</small></button>
+                  </div>
                   <button class="borrow-equipment-trigger" id="borrowEquipmentToggle" type="button" aria-haspopup="dialog" aria-controls="borrowEquipmentMenu" aria-expanded="false" aria-required="true" aria-describedby="borrowEquipmentError">
                     <span class="borrow-equipment-trigger-copy">
-                      <strong>Chọn phương tiện</strong>
+                      <strong id="borrowEquipmentGroupTitle">Khám nghiệm hiện trường</strong>
                       <small id="borrowEquipmentSummary">Chọn phương tiện và nhập số lượng</small>
                     </span>
                     <span class="borrow-equipment-count" id="borrowEquipmentCount">0 đã chọn</span>
@@ -585,10 +591,14 @@
       <form id="equipmentEditForm">
         <div class="equipment-dialog-header">
           <div><span>PHƯƠNG TIỆN</span><h2 id="equipmentDialogTitle">Cập nhật thông tin</h2></div>
-          <button class="equipment-dialog-close" id="closeEquipmentDialog" type="button" aria-label="Đóng cửa sổ" title="Đóng">×</button>
+          <div class="equipment-dialog-header-actions">
+            <button class="equipment-import-open" id="openEquipmentImport" type="button" hidden>↑ Tải danh sách từ tệp</button>
+            <button class="equipment-dialog-close" id="closeEquipmentDialog" type="button" aria-label="Đóng cửa sổ" title="Đóng">×</button>
+          </div>
         </div>
         <div class="equipment-dialog-grid" id="equipmentDialogGrid">
           <label class="equipment-dialog-field equipment-dialog-wide" id="equipmentNameField"><span>Phương tiện</span><input class="form-control" id="equipmentEditName" maxlength="300" required /></label>
+          <label class="equipment-dialog-field equipment-dialog-wide"><span>Loại phương tiện</span><select class="form-control" id="equipmentEditCategory" required><option value="">Chọn loại</option><option>Khám nghiệm hiện trường</option><option>Giám định kỹ thuật hình sự</option><option>Phương tiện kỹ thuật phòng, chống tội phạm</option><option>Phương tiện khác</option></select></label>
           <label class="equipment-dialog-field" id="equipmentIdField"><span>Mã phương tiện</span><input class="form-control" id="equipmentEditId" readonly /></label>
           <label class="equipment-dialog-field equipment-dialog-wide" id="equipmentModelField"><span>Model/Hãng sản xuất/Xuất xứ</span><textarea class="form-control" id="equipmentEditModel" rows="3" maxlength="500" required></textarea></label>
           <label class="equipment-dialog-field" id="equipmentRoomField"><span>Phòng</span><select class="form-control" id="equipmentEditRoom" required></select></label>
@@ -601,6 +611,20 @@
           <button class="primary-button equipment-save-button" id="equipmentSubmitButton" type="submit">Lưu thay đổi</button>
         </div>
       </form>
+    </dialog>
+    <input id="equipmentImportFile" type="file" accept=".xlsx,.xls,.docx,.doc,.pdf,.csv,.tsv,.txt" hidden />
+    <dialog class="equipment-import-dialog" id="equipmentImportDialog" aria-labelledby="equipmentImportTitle">
+      <div class="equipment-import-header">
+        <div><span>NHẬP HÀNG LOẠT</span><h2 id="equipmentImportTitle">Xem trước danh sách phương tiện</h2></div>
+        <button id="closeEquipmentImport" type="button" aria-label="Đóng xem trước">×</button>
+      </div>
+      <p class="equipment-import-hint">Kiểm tra và chỉnh từng dòng trước khi lưu. Các cột cần có: Phương tiện, Model/Hãng sản xuất/Xuất xứ, Phòng, Tổng, Tình trạng. Có thể thêm cột Loại phương tiện.</p>
+      <p class="equipment-import-summary" id="equipmentImportSummary" role="status"></p>
+      <div class="equipment-import-scroll"><table class="equipment-import-table"><thead><tr><th>Dòng</th><th>Phương tiện</th><th>Loại phương tiện</th><th>Model/Hãng sản xuất/Xuất xứ</th><th>Phòng</th><th>Tổng</th><th>Tình trạng</th><th>Kiểm tra</th></tr></thead><tbody id="equipmentImportRows"></tbody></table></div>
+      <div class="equipment-import-actions">
+        <button id="cancelEquipmentImport" class="form-cancel" type="button">Hủy</button>
+        <button id="saveEquipmentImport" class="primary-button" type="button">Nhập danh sách</button>
+      </div>
     </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="deploy-config.js"></script>

@@ -12,6 +12,20 @@ const reportsView = document.getElementById('reportsView');
 const appViews = [overviewView, roomsView, equipmentView, borrowView, createBorrowView, approvalView, handoffView, returnView, reportsView].filter(Boolean);
 let toastTimer;
 const sourceData = window.KTHS_SOURCE_DATA || { staff: {}, permissions: [], rooms: [], assets: [], summary: {} };
+const equipmentCategories = [
+  'Khám nghiệm hiện trường',
+  'Giám định kỹ thuật hình sự',
+  'Phương tiện kỹ thuật phòng, chống tội phạm',
+  'Phương tiện khác'
+];
+function suggestedEquipmentCategory(asset = {}) {
+  const name = String(asset.name || '').toLocaleLowerCase('vi');
+  const id = String(asset.id || '').toUpperCase();
+  if (/^A-STT-0(18|19|20|21|22|23|24|25|26|27|28)$/.test(id) || /báo động|đầu báo|camera ip|camera thân dài|camera tròn|định vị gps/.test(name)) return equipmentCategories[2];
+  if (/^A-STT-0(17|29|30|31|32)$/.test(id) || /kính hiển vi|giám định|phân tích|giải mã điện thoại|nhận dạng khuôn mặt/.test(name)) return equipmentCategories[1];
+  if (/mô hình giải phẫu|đồng hồ đo điện/.test(name)) return equipmentCategories[3];
+  return equipmentCategories[0];
+}
 const sourceAssetIds = new Set();
 const validSourceAssets = (sourceData.assets || []).filter((asset) => {
   const id = String(asset?.id || '').trim();
@@ -26,6 +40,7 @@ let equipmentData = [];
 let roomData = [];
 const borrowEquipmentSelection = new Map();
 let borrowEquipmentPickerQuery = '';
+let borrowEquipmentPickerCategory = equipmentCategories[0];
 const workflowServerMode = /^https?:$/.test(window.location.protocol);
 let serverInventoryReady = false;
 let serverRoomsReady = false;
@@ -376,7 +391,11 @@ function renderOverviewSourcePanels() {
     return `<tr><td><a href="#">${escapeHtml(room.name)}</a></td><td>${assets.length}</td><td>${quantity}</td><td><span class="status ${statusClass}">${escapeHtml(status)}</span></td></tr>`;
   }).join('');
   const assetBody = document.getElementById('overviewAssetRows');
-  if (assetBody) assetBody.innerHTML = inventory.slice(0, 5).map((asset, index) => `<div class="loan-row"><b class="row-number">${index + 1}</b><span class="loan-icon">☷</span><div class="loan-copy"><strong>${escapeHtml(asset.name)}</strong><small>${escapeHtml(asset.room)}</small></div><div class="loan-meta"><span class="status ${equipmentStatusClass(asset.status)}">${escapeHtml(asset.status)}</span><small>${asset.qty} đơn vị</small></div></div>`).join('');
+  if (assetBody) assetBody.innerHTML = equipmentCategories.map((category, index) => {
+    const assets = inventory.filter((asset) => (equipmentCategories.includes(asset.category) ? asset.category : suggestedEquipmentCategory(asset)) === category);
+    const quantity = assets.reduce((sum, asset) => sum + Math.max(0, Number(asset.qty) || 0), 0);
+    return `<div class="loan-row overview-group-row"><b class="row-number">${index + 1}</b><span class="loan-icon" aria-hidden="true">☷</span><div class="loan-copy"><strong>${escapeHtml(category)}</strong></div><div class="loan-meta"><strong class="overview-group-quantity">${quantity}</strong><small>đơn vị</small></div></div>`;
+  }).join('');
 }
 
 function refreshOverviewData() {
@@ -448,6 +467,7 @@ function borrowEquipmentCatalog() {
       qty: 0,
       borrowedQty: 0,
       status: 'Không còn trong danh mục',
+      category: selection.category || equipmentCategories[3],
       missing: true
     });
   });
@@ -491,6 +511,17 @@ function updateBorrowEquipmentSummary() {
   const pickerSummary = document.getElementById('borrowEquipmentPickerSummary');
   const error = document.getElementById('borrowEquipmentError');
   const trigger = document.getElementById('borrowEquipmentToggle');
+  const groupTitle = document.getElementById('borrowEquipmentGroupTitle');
+  if (groupTitle) groupTitle.textContent = borrowEquipmentPickerCategory;
+  document.querySelectorAll('#borrowEquipmentGroups [data-borrow-category]').forEach((button) => {
+    const group = button.dataset.borrowCategory;
+    const groupCount = selections.filter(([assetId, selection]) =>
+      (catalog.get(assetId)?.category || selection.category || equipmentCategories[3]) === group).length;
+    const countLabel = button.querySelector('small');
+    if (countLabel) countLabel.textContent = `${groupCount} đã chọn`;
+    button.classList.toggle('is-active', group === borrowEquipmentPickerCategory);
+    button.setAttribute('aria-pressed', String(group === borrowEquipmentPickerCategory));
+  });
   if (count) count.textContent = `${selections.length} đã chọn`;
   if (pickerSummary) {
     pickerSummary.textContent = validation.issues.length
@@ -523,6 +554,7 @@ function renderBorrowEquipmentOptions() {
   if (!container) return;
   const query = normalizeBorrowEquipmentQuery(borrowEquipmentPickerQuery);
   const items = borrowEquipmentCatalog().filter((asset) => {
+    if (asset.category !== borrowEquipmentPickerCategory) return false;
     if (!query) return true;
     return normalizeBorrowEquipmentQuery([asset.name, asset.model, asset.room].join(' ')).includes(query);
   });
@@ -589,6 +621,7 @@ function renderBorrowEquipmentPicker() {
 function resetBorrowEquipmentSelection() {
   borrowEquipmentSelection.clear();
   borrowEquipmentPickerQuery = '';
+  borrowEquipmentPickerCategory = equipmentCategories[0];
   const search = document.getElementById('borrowEquipmentSearch');
   const toggle = document.getElementById('borrowEquipmentToggle');
   if (search) search.value = '';
@@ -603,8 +636,10 @@ function validateBorrowEquipmentSelection({ focus = false } = {}) {
   const validation = borrowEquipmentValidation();
   updateBorrowEquipmentSummary();
   if (!validation.valid && focus) {
-    setBorrowEquipmentPickerOpen(true);
     const invalidAssetId = validation.issues[0]?.assetId;
+    const invalidAsset = borrowEquipmentCatalog().find((asset) => asset.id === invalidAssetId);
+    if (invalidAsset?.category) borrowEquipmentPickerCategory = invalidAsset.category;
+    setBorrowEquipmentPickerOpen(true);
     setTimeout(() => {
       const target = invalidAssetId
         ? document.querySelector(`[data-quantity-for="${CSS.escape(invalidAssetId)}"]`) || document.querySelector(`.borrow-equipment-checkbox[value="${CSS.escape(invalidAssetId)}"]`)
@@ -1044,8 +1079,8 @@ function renderRoomRows() {
     return `<tr class="${isEditing ? 'room-row-editing' : ''}" data-room-id="${escapeHtml(room.id)}" data-status="${escapeHtml(status)}" data-building="${escapeHtml(campus)}">
       <td>${start + index + 1}</td>
       <td>${isEditing ? `<input class="room-inline-input room-name-input" type="text" value="${escapeHtml(room.name)}" aria-label="Tên phòng ${start + index + 1}" placeholder="Nhập tên phòng" required />` : `<div class="room-name-cell"><span><a href="#">${escapeHtml(room.name || 'Phòng chưa đặt tên')}</a></span></div>`}</td>
-      <td><input class="room-inline-input room-function-input" type="text" value="${escapeHtml(room.function)}" aria-label="Công năng ${roomLabel}" placeholder="Nhập công năng" ${isEditing ? '' : 'readonly tabindex="-1"'} /></td>
-      <td><div class="room-capacity-field"><input class="room-inline-input room-capacity-input" type="number" min="0" value="${escapeHtml(room.capacity)}" aria-label="Sức chứa ${roomLabel}" placeholder="0" ${isEditing ? '' : 'readonly tabindex="-1"'} /><span>học viên</span></div></td>
+      <td>${isEditing ? `<input class="room-inline-input room-function-input" type="text" value="${escapeHtml(room.function)}" aria-label="Công năng ${roomLabel}" placeholder="Nhập công năng" />` : `<span class="room-display-field room-function-display" title="${escapeHtml(room.function)}">${escapeHtml(room.function)}</span>`}</td>
+      <td>${isEditing ? `<div class="room-capacity-field"><input class="room-inline-input room-capacity-input" type="number" min="0" value="${escapeHtml(room.capacity)}" aria-label="Sức chứa ${roomLabel}" placeholder="0" /><span>học viên</span></div>` : `<div class="room-capacity-field"><span class="room-capacity-value">${escapeHtml(room.capacity)}</span><span>học viên</span></div>`}</td>
       <td>${isEditing
         ? `<select class="room-inline-input room-status-input" aria-label="Tình trạng ${roomLabel}">${roomOperationalStatuses.map((option) => `<option${option === status ? ' selected' : ''}>${option}</option>`).join('')}</select>`
         : `<span class="status ${statusClass}">${escapeHtml(status)}</span>`}</td>
@@ -1206,12 +1241,19 @@ const equipmentIdField = document.getElementById('equipmentIdField');
 const equipmentNoteField = document.getElementById('equipmentNoteField');
 const equipmentSubmitButton = document.getElementById('equipmentSubmitButton');
 const equipmentEditName = document.getElementById('equipmentEditName');
+const equipmentEditCategory = document.getElementById('equipmentEditCategory');
 const equipmentEditId = document.getElementById('equipmentEditId');
 const equipmentEditQuantity = document.getElementById('equipmentEditQuantity');
 const equipmentEditModel = document.getElementById('equipmentEditModel');
 const equipmentEditRoom = document.getElementById('equipmentEditRoom');
 const equipmentEditStatus = document.getElementById('equipmentEditStatus');
 const equipmentEditNote = document.getElementById('equipmentEditNote');
+const equipmentImportOpen = document.getElementById('openEquipmentImport');
+const equipmentImportFile = document.getElementById('equipmentImportFile');
+const equipmentImportDialog = document.getElementById('equipmentImportDialog');
+const equipmentImportRows = document.getElementById('equipmentImportRows');
+const equipmentImportSummary = document.getElementById('equipmentImportSummary');
+const equipmentImportSave = document.getElementById('saveEquipmentImport');
 const storedEquipmentEdits = JSON.parse(localStorage.getItem('kthsEquipmentEditsV2') || '{}');
 const deletedEquipmentIds = new Set(JSON.parse(localStorage.getItem('kthsDeletedEquipmentIdsV2') || '[]'));
 equipmentData = validSourceAssets
@@ -1233,6 +1275,7 @@ function normalizeEquipmentRecord(asset) {
     qty: Math.max(0, Number(asset?.qty ?? asset?.quantity ?? 0)),
     status: String(asset?.status || 'Tốt').trim() || 'Tốt',
     note: String(asset?.note || '').trim(),
+    category: equipmentCategories.includes(asset?.category) ? asset.category : suggestedEquipmentCategory(asset),
     custom: Boolean(asset?.custom),
     borrowedQty: Math.max(0, Number(asset?.borrowedQty || 0))
   };
@@ -1254,6 +1297,7 @@ function syncEquipmentInventory(state) {
     qty: asset.qty,
     status: asset.status,
     note: asset.note,
+    category: asset.category,
     custom: Boolean(asset.custom)
   })));
   const changed = catalogSignature(nextInventory) !== catalogSignature(equipmentData);
@@ -1430,6 +1474,7 @@ function saveEquipmentData() {
       status: asset.status,
       qty: asset.qty,
       note: asset.note || '',
+      category: asset.category,
       custom: Boolean(asset.custom)
     };
   });
@@ -1440,7 +1485,7 @@ function saveEquipmentData() {
 function populateEquipmentFilters() {
   if (equipmentCategory) {
     const selectedType = equipmentCategory.value;
-    const types = [...new Set(equipmentData.map((asset) => asset.name))];
+    const types = equipmentCategories;
     equipmentCategory.innerHTML = '<option value="">Loại: Tất cả</option>' + types.map((type) => `<option value="${escapeHtml(type)}">${escapeHtml(type)}</option>`).join('');
     equipmentCategory.value = types.includes(selectedType) ? selectedType : '';
   }
@@ -1478,8 +1523,8 @@ function renderEquipmentRows(items) {
     const actions = canManageEquipment
       ? `<div class="row-actions"><button class="equipment-edit" type="button" data-equipment-id="${escapeHtml(asset.id)}" title="Chỉnh sửa ${escapeHtml(asset.name)}" aria-label="Chỉnh sửa ${escapeHtml(asset.name)}">${editIcon}</button><button class="equipment-delete" type="button" data-equipment-id="${escapeHtml(asset.id)}" title="Xóa ${escapeHtml(asset.name)}" aria-label="Xóa ${escapeHtml(asset.name)}">${deleteIcon}</button></div>`
       : '<span class="inventory-readonly-action" aria-label="Chỉ xem">—</span>';
-    return `<tr data-equipment-id="${escapeHtml(asset.id)}" data-category="${escapeHtml(asset.name)}" data-room="${escapeHtml(asset.room)}" data-status="${escapeHtml(asset.status)}">
-      <td><div class="equipment-name"><span>${escapeHtml(asset.name)}</span></div></td>
+    return `<tr data-equipment-id="${escapeHtml(asset.id)}" data-category="${escapeHtml(asset.category)}" data-room="${escapeHtml(asset.room)}" data-status="${escapeHtml(asset.status)}">
+      <td><div class="equipment-name"><span>${escapeHtml(asset.name)}</span><small class="equipment-category-label">${escapeHtml(asset.category)}</small></div></td>
       <td class="equipment-model">${escapeHtml(asset.model)}</td>
       <td>${escapeHtml(asset.room)}</td>
       <td class="equipment-number">${total}</td>
@@ -1497,8 +1542,8 @@ function filterEquipment() {
   const room = equipmentRoom?.value || '';
   const status = equipmentStatus?.value?.startsWith('Tình trạng:') ? '' : (equipmentStatus?.value || '');
   const filtered = equipmentData.map((asset, _index) => ({ ...asset, _index })).filter((asset) =>
-    (!query || `${asset.name} ${asset.model} ${asset.id} ${asset.room} ${asset.note}`.toLowerCase().includes(query))
-      && (!category || asset.name === category)
+    (!query || `${asset.name} ${asset.model} ${asset.id} ${asset.room} ${asset.note} ${asset.category}`.toLowerCase().includes(query))
+      && (!category || asset.category === category)
       && (!room || asset.room === room)
       && (!status || asset.status === status));
   renderEquipmentRows(filtered);
@@ -1562,8 +1607,120 @@ function setEquipmentDialogMode(mode) {
   if (equipmentIdField) equipmentIdField.hidden = isCreate;
   if (equipmentNoteField) equipmentNoteField.hidden = isCreate;
   if (equipmentSubmitButton) equipmentSubmitButton.textContent = isCreate ? 'Thêm phương tiện' : 'Lưu thay đổi';
+  if (equipmentImportOpen) equipmentImportOpen.hidden = !isCreate;
   if (equipmentEditName) equipmentEditName.readOnly = false;
 }
+
+const equipmentImportStatuses = ['Tốt', 'Hư hỏng', 'Bảo trì', 'Sửa chữa', 'Thanh lý'];
+const equipmentImportFingerprint = (row) => [row.name, row.model, row.room]
+  .map((value) => String(value || '').trim().toLocaleLowerCase('vi')).join('\u0000');
+
+function collectEquipmentImportRows() {
+  return [...(equipmentImportRows?.querySelectorAll('tr') || [])].map((tr) => {
+    const value = (field) => tr.querySelector(`[data-import-field="${field}"]`)?.value.trim() || '';
+    return { name: value('name'), category: value('category'), model: value('model'), room: value('room'), qty: value('qty'), status: value('status') };
+  });
+}
+
+function validateEquipmentImport() {
+  const imported = collectEquipmentImportRows();
+  const known = new Set(equipmentData.map(equipmentImportFingerprint));
+  const rooms = new Set(roomData.map((room) => room.name));
+  let invalid = 0;
+  [...(equipmentImportRows?.querySelectorAll('tr') || [])].forEach((tr, index) => {
+    const row = imported[index];
+    const issues = [];
+    if (!row.name) issues.push('Thiếu tên');
+    if (!equipmentCategories.includes(row.category)) issues.push('Chọn loại phương tiện');
+    if (!row.model) issues.push('Thiếu model/hãng/xuất xứ');
+    if (!rooms.has(row.room)) issues.push('Chọn phòng hợp lệ');
+    if (!/^\d+$/.test(row.qty) || Number(row.qty) < 1 || Number(row.qty) > 100000) issues.push('Tổng phải từ 1 đến 100000');
+    if (!equipmentImportStatuses.includes(row.status)) issues.push('Chọn tình trạng');
+    const fingerprint = equipmentImportFingerprint(row);
+    if (row.name && row.model && row.room && known.has(fingerprint)) issues.push('Trùng phương tiện đã có hoặc dòng trong tệp');
+    if (row.name && row.model && row.room) known.add(fingerprint);
+    tr.classList.toggle('is-invalid', issues.length > 0);
+    const errorCell = tr.querySelector('.import-check');
+    if (errorCell) {
+      errorCell.className = issues.length ? 'import-check import-error' : 'import-check import-ok';
+      errorCell.textContent = issues.length ? issues.join('; ') : 'Hợp lệ';
+    }
+    if (issues.length) invalid += 1;
+  });
+  if (equipmentImportSummary) equipmentImportSummary.textContent = `${imported.length} dòng · ${invalid} dòng cần sửa`;
+  if (equipmentImportSave) equipmentImportSave.disabled = !imported.length || invalid > 0;
+  return { imported, invalid };
+}
+
+function renderEquipmentImportPreview(rows, filename) {
+  const rooms = [...new Set(roomData.map((room) => room.name))];
+  equipmentImportRows.innerHTML = rows.map((row) => `<tr>
+    <td>${escapeHtml(row.sheetName ? `${row.sheetName} · ${row.sourceRow}` : row.sourceRow)}</td>
+    <td><input data-import-field="name" value="${escapeHtml(row.name)}" maxlength="300" aria-label="Phương tiện dòng ${row.sourceRow}"></td>
+    <td><select data-import-field="category" aria-label="Loại phương tiện dòng ${row.sourceRow}">${equipmentCategories.map((category) => `<option value="${escapeHtml(category)}"${category === (row.category || suggestedEquipmentCategory(row)) ? ' selected' : ''}>${escapeHtml(category)}</option>`).join('')}</select></td>
+    <td><input data-import-field="model" value="${escapeHtml(row.model)}" maxlength="1000" aria-label="Model dòng ${row.sourceRow}"></td>
+    <td><select data-import-field="room" aria-label="Phòng dòng ${row.sourceRow}"><option value="">Chọn phòng</option>${rooms.map((room) => `<option value="${escapeHtml(room)}"${room === row.room ? ' selected' : ''}>${escapeHtml(room)}</option>`).join('')}</select></td>
+    <td><input data-import-field="qty" type="number" min="1" max="100000" step="1" value="${escapeHtml(row.qty)}" aria-label="Tổng dòng ${row.sourceRow}"></td>
+    <td><select data-import-field="status" aria-label="Tình trạng dòng ${row.sourceRow}"><option value="">Chọn tình trạng</option>${equipmentImportStatuses.map((status) => `<option value="${escapeHtml(status)}"${status === row.status ? ' selected' : ''}>${escapeHtml(status)}</option>`).join('')}</select></td>
+    <td class="import-check"></td>
+  </tr>`).join('');
+  document.getElementById('equipmentImportTitle').textContent = `Xem trước: ${filename}`;
+  validateEquipmentImport();
+  if (equipmentDialog?.open) equipmentDialog.close();
+  if (!equipmentImportDialog.open) equipmentImportDialog.showModal();
+}
+
+equipmentImportOpen?.addEventListener('click', () => {
+  if (!canManageInventory() || !inventoryMutationReady()) return;
+  equipmentImportFile?.click();
+});
+
+equipmentImportFile?.addEventListener('change', async () => {
+  const file = equipmentImportFile.files?.[0];
+  if (!file) return;
+  if (file.size > 4 * 1024 * 1024) { showToast('Tệp không được vượt quá 4 MB'); equipmentImportFile.value = ''; return; }
+  if (equipmentImportOpen) equipmentImportOpen.disabled = true;
+  try {
+    if (!canManageInventory()) throw new Error('Chỉ cán bộ quản lý được nhập danh sách phương tiện');
+    const authHeaders = await window.KTHSAuth?.getAuthHeaders?.() || {};
+    const response = await fetch('/api/equipment-import-preview', {
+      method: 'POST',
+      headers: { ...authHeaders, 'Content-Type': file.type || 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name) },
+      body: file
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !Array.isArray(result.rows)) throw new Error(result.message || 'Không thể đọc tệp phương tiện');
+    renderEquipmentImportPreview(result.rows, file.name);
+  } catch (error) {
+    showToast(error.message || 'Không thể đọc tệp phương tiện');
+  } finally {
+    equipmentImportFile.value = '';
+    if (equipmentImportOpen) equipmentImportOpen.disabled = false;
+  }
+});
+
+equipmentImportRows?.addEventListener('input', validateEquipmentImport);
+equipmentImportRows?.addEventListener('change', validateEquipmentImport);
+function closeEquipmentImportDialog() { if (equipmentImportDialog?.open) equipmentImportDialog.close(); }
+document.getElementById('cancelEquipmentImport')?.addEventListener('click', closeEquipmentImportDialog);
+document.getElementById('closeEquipmentImport')?.addEventListener('click', closeEquipmentImportDialog);
+equipmentImportDialog?.addEventListener('click', (event) => { if (event.target === equipmentImportDialog) closeEquipmentImportDialog(); });
+equipmentImportSave?.addEventListener('click', async () => {
+  if (!canManageInventory() || !inventoryMutationReady()) return;
+  const { imported, invalid } = validateEquipmentImport();
+  if (invalid || !imported.length) return;
+  equipmentImportSave.disabled = true;
+  try {
+    await window.KTHSWorkflow.command('import_equipment', {
+      payload: { rows: imported.map((row) => ({ ...row, qty: Number(row.qty) })) },
+      success: `Đã nhập ${imported.length} phương tiện`
+    });
+    closeEquipmentImportDialog();
+  } catch {
+    // workflow.js displays the server validation or version conflict.
+    validateEquipmentImport();
+  }
+});
 
 function populateEquipmentDialogRooms(selectedRoom = '') {
   if (!equipmentEditRoom) return;
@@ -1595,6 +1752,7 @@ function openCreateEquipmentDialog() {
   equipmentEditId.value = '';
   equipmentEditQuantity.value = '1';
   equipmentEditStatus.value = 'Tốt';
+  equipmentEditCategory.value = equipmentCategory?.value || 'Phương tiện khác';
   equipmentEditNote.value = '';
   populateEquipmentDialogRooms();
   equipmentDialog.showModal();
@@ -1614,6 +1772,7 @@ function openEquipmentDialog(assetId) {
   equipmentEditId.value = asset.id;
   equipmentEditQuantity.value = asset.qty;
   equipmentEditModel.value = asset.model || '';
+  equipmentEditCategory.value = asset.category;
   populateEquipmentDialogRooms(asset.room);
   equipmentEditStatus.value = asset.status;
   equipmentEditNote.value = asset.note || '';
@@ -1684,10 +1843,11 @@ equipmentEditForm?.addEventListener('submit', async (event) => {
   const model = equipmentEditModel.value.trim();
   const room = equipmentEditRoom.value;
   const status = equipmentEditStatus.value;
+  const category = equipmentEditCategory.value;
   const nextQuantity = Number(equipmentEditQuantity.value);
   equipmentEditName.setCustomValidity(name ? '' : 'Vui lòng nhập tên phương tiện.');
   equipmentEditModel.setCustomValidity(model ? '' : 'Vui lòng nhập model, hãng sản xuất hoặc xuất xứ.');
-  if (!name || !model || !room || !status || !Number.isInteger(nextQuantity) || nextQuantity < 1) {
+  if (!name || !model || !room || !status || !equipmentCategories.includes(category) || !Number.isInteger(nextQuantity) || nextQuantity < 1) {
     equipmentEditForm.reportValidity();
     if (!Number.isInteger(nextQuantity) || nextQuantity < 1) {
       equipmentEditQuantity.setCustomValidity('Tổng số lượng phải là số nguyên lớn hơn 0.');
@@ -1708,6 +1868,7 @@ equipmentEditForm?.addEventListener('submit', async (event) => {
     room,
     qty: nextQuantity,
     status,
+    category,
     note: isCreate ? '' : equipmentEditNote.value.trim()
   };
 
@@ -1738,6 +1899,7 @@ equipmentEditForm?.addEventListener('submit', async (event) => {
     asset.model = model;
     asset.room = room;
     asset.status = status;
+    asset.category = category;
     asset.qty = nextQuantity;
     asset.note = payload.note;
   }
@@ -1835,11 +1997,21 @@ const borrowEquipmentToggle = document.getElementById('borrowEquipmentToggle');
 const borrowEquipmentMenu = document.getElementById('borrowEquipmentMenu');
 const borrowEquipmentOptions = document.getElementById('borrowEquipmentOptions');
 const borrowEquipmentSearch = document.getElementById('borrowEquipmentSearch');
+const borrowEquipmentGroups = document.getElementById('borrowEquipmentGroups');
 const closeBorrowEquipmentPicker = document.getElementById('closeBorrowEquipmentPicker');
 
 borrowEquipmentToggle?.addEventListener('click', (event) => {
   event.stopPropagation();
   setBorrowEquipmentPickerOpen(borrowEquipmentToggle.getAttribute('aria-expanded') !== 'true');
+});
+borrowEquipmentGroups?.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-borrow-category]');
+  if (!button || borrowEquipmentToggle?.disabled) return;
+  borrowEquipmentPickerCategory = button.dataset.borrowCategory;
+  borrowEquipmentPickerQuery = '';
+  if (borrowEquipmentSearch) borrowEquipmentSearch.value = '';
+  setBorrowEquipmentPickerOpen(true);
+  button.focus();
 });
 
 borrowEquipmentMenu?.addEventListener('click', (event) => event.stopPropagation());
@@ -1861,7 +2033,7 @@ borrowEquipmentOptions?.addEventListener('change', (event) => {
   const checkbox = event.target.closest('.borrow-equipment-checkbox');
   if (checkbox) {
     const asset = currentEquipmentCatalog().find((item) => item.id === checkbox.value);
-    if (checkbox.checked) borrowEquipmentSelection.set(checkbox.value, { quantity: '1', name: asset?.name || '' });
+    if (checkbox.checked) borrowEquipmentSelection.set(checkbox.value, { quantity: '1', name: asset?.name || '', category: asset?.category || borrowEquipmentPickerCategory });
     else borrowEquipmentSelection.delete(checkbox.value);
     renderBorrowEquipmentOptions();
     const nextCheckbox = borrowEquipmentOptions.querySelector(`.borrow-equipment-checkbox[value="${CSS.escape(checkbox.value)}"]`);

@@ -598,6 +598,10 @@
       }
       nextState.inventory = inventory;
     }
+    if (Array.isArray(result.inventoryItems)) {
+      const ids = new Set((nextState.inventory || []).map((item) => item.id));
+      nextState.inventory = [...result.inventoryItems.filter((item) => !ids.has(item.id)), ...(nextState.inventory || [])];
+    }
     if (Object.prototype.hasOwnProperty.call(result, 'roomItem')) {
       const rooms = [...(nextState.rooms || [])];
       const index = rooms.findIndex((item) => String(item.id) === String(result.roomItem?.id || entityId));
