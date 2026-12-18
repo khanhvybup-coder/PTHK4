@@ -51,8 +51,10 @@ function loadInventoryCatalog() {
     name: String(asset.name).trim(),
     model: String(asset.model || '').trim(),
     room: String(asset.room || '').trim(),
+    campus: campusValue(asset.campus, null, asset.room),
     qty: Number(asset.qty),
     status: String(asset.status || 'Tốt').trim(),
+    ...(asset.category ? { category: String(asset.category).trim() } : {}),
     note: String(asset.note || '').trim(),
     custom: false
   }));
@@ -65,7 +67,10 @@ function loadRoomCatalog() {
     { id: 'source-1', name: 'Phòng 2 - CS155', function: 'Phòng máy tính', capacity: 20, operationalStatus: 'Tốt', custom: false, createdAt: null, updatedAt: null },
     { id: 'source-2', name: 'Phòng 3 - CS155', function: 'Thực hành giám định KTHS', capacity: 20, operationalStatus: 'Tốt', custom: false, createdAt: null, updatedAt: null },
     { id: 'source-3', name: 'Phòng 1 - CS200', function: 'Phòng học CLC', capacity: 20, operationalStatus: 'Tốt', custom: false, createdAt: null, updatedAt: null },
-    { id: 'source-4', name: 'Phòng 2 - CS200', function: 'Thực hành KNHT', capacity: 10, operationalStatus: 'Tốt', custom: false, createdAt: null, updatedAt: null }
+    { id: 'source-4', name: 'Phòng 2 - CS200', campus: 'Cơ sở 4', function: 'Thực hành KNHT', capacity: 10, operationalStatus: 'Tốt', custom: false, createdAt: null, updatedAt: null },
+    { id: 'cs3-room-1', name: 'Phòng 1 - Cơ sở 3', campus: 'Cơ sở 3', function: 'Thực hành khám nghiệm hiện trường', capacity: 30, operationalStatus: 'Tốt', custom: false },
+    { id: 'cs3-room-2', name: 'Phòng 2 - Cơ sở 3', campus: 'Cơ sở 3', function: 'Thực hành giám định KTHS', capacity: 30, operationalStatus: 'Tốt', custom: false },
+    { id: 'cs3-room-3', name: 'Phòng 3 - Cơ sở 3', campus: 'Cơ sở 3', function: 'Thực hành kỹ thuật phòng, chống tội phạm', capacity: 30, operationalStatus: 'Tốt', custom: false }
   ];
   try {
     vm.createContext(sandbox);
@@ -76,9 +81,10 @@ function loadRoomCatalog() {
     throw error;
   }
   const rooms = (sandbox.window.KTHS_SOURCE_DATA?.rooms || []).map((room, index) => ({
-    id: `source-${index}`,
+    id: room.id || `source-${index}`,
     name: String(room.name || '').trim(),
-    function: String(room.function || '').trim(),
+    campus: campusValue(room.campus, null, room.name),
+    function: normalizeRoomFunction(room.function),
     capacity: Number.isFinite(Number(room.capacity)) ? Number(room.capacity) : 0,
     operationalStatus: ['Tốt', 'Đang bảo trì', 'Ngừng hoạt động'].includes(room.operationalStatus) ? room.operationalStatus : 'Tốt',
     custom: false,
@@ -92,7 +98,7 @@ const inventoryCatalog = loadInventoryCatalog();
 const roomCatalog = loadRoomCatalog();
 const inventoryCommandTypes = new Set(['create_equipment', 'update_equipment', 'delete_equipment', 'import_equipment']);
 const roomCommandTypes = new Set(['create_room', 'update_room', 'delete_room']);
-const equipmentStatuses = new Set(['Tốt', 'Hư hỏng', 'Bảo trì', 'Sửa chữa', 'Thanh lý']);
+const equipmentStatuses = new Set(['Tốt', 'Hư hỏng', 'Bảo trì', 'Sửa chữa', 'Thanh lý', 'Chờ xác nhận']);
 const equipmentCategories = [
   'Khám nghiệm hiện trường',
   'Giám định kỹ thuật hình sự',
@@ -133,13 +139,15 @@ const staff = {
   tot: { name: 'Nguyễn Tốt', role: 'teacher', title: 'PTK' },
   thanh: { name: 'Đậu Trung Thành', role: 'teacher', title: 'PTK' },
   huan: { name: 'Trần Xuân Huấn', role: 'manager', title: 'Cán bộ quản lý' },
+  hoc: { name: 'Cao Duy Học', role: 'manager', title: 'Quản lý Cơ sở 3' },
+  tien: { name: 'Đỗ Trung Tiến', role: 'approver', title: 'Cho ý kiến Cơ sở 3' },
   be: { name: 'Nguyễn Văn Bé', role: 'teacher', title: 'GV' },
   quan: { name: 'Phạm Minh Quân', role: 'teacher', title: 'GV' },
   external: { name: 'Đơn vị khác', role: 'teacher', title: 'Ngoài Khoa KTHS' }
 };
 
 const allowedTransitions = {
-  request_leader: ['pending_manager'],
+  request_leader: ['pending_manager', 'pending_leader'],
   leader_opinion: ['pending_leader'],
   manager_decide: ['pending_manager', 'leader_opinion_returned'],
   confirm_handoff: ['approved'],
@@ -157,6 +165,8 @@ class ApiError extends Error {
 }
 
 let workflowState;
+const actionAccess=require('./_action-access.cjs').createActionAccess({ApiError,executeCommand,
+  secret:process.env.KTHS_ACTION_SECRET||process.env.SUPABASE_SERVICE_ROLE_KEY||null});
 let writeQueue = Promise.resolve();
 const eventClients = new Set();
 
@@ -379,7 +389,30 @@ function inventoryRecordValue(payload, existing = null, { creating = false } = {
   const note = textValue(payload.note == null ? existing?.note : payload.note, 'note', { max: 2000 });
   const category = textValue(payload.category == null ? (existing?.category || suggestedEquipmentCategory({ name, id: existing?.id })) : payload.category, 'category', { required: true, max: 100 });
   fail(!equipmentCategories.includes(category), 400, 'VALIDATION_ERROR', 'Loại phương tiện không hợp lệ.', { field: 'category' });
-  return { name, model, room, qty, status, note, category };
+  const campus = campusValue(payload.campus, room === existing?.room ? existing?.campus : null, room);
+  return { name, model, room, qty, status, note, category, campus };
+}
+
+function campusValue(value, fallback, roomName = '') {
+  const campus = String(value || fallback || (/Cơ sở 3/i.test(roomName) ? 'Cơ sở 3' : 'Cơ sở 4')).trim();
+  fail(!['Cơ sở 3', 'Cơ sở 4'].includes(campus), 400, 'VALIDATION_ERROR', 'Cơ sở không hợp lệ.', { field: 'campus' });
+  return campus;
+}
+
+function normalizeRoomFunction(value) {
+  const text = String(value || '').trim();
+  return ({
+    'Trung tâm KTPCTP': 'Phòng thực hành kỹ thuật phòng, chống tội phạm',
+    'Thực hành giám định KTHS': 'Phòng thực hành giám định kỹ thuật hình sự',
+    'Thực hành KNHT': 'Thực hành khám nghiệm hiện trường'
+  })[text] || text;
+}
+
+function inventoryRoomValue(state, payload, existing, options) {
+  const record = inventoryRecordValue(payload, existing, options);
+  const assignedRoom = (state.rooms || []).find((room) => room.name === record.room);
+  if (assignedRoom) record.campus = campusValue(assignedRoom.campus, null, assignedRoom.name);
+  return record;
 }
 
 function loanEquipmentLists(loan) {
@@ -464,14 +497,14 @@ function requireRole(actor, role) {
 }
 
 function requireManager(actorId, actor) {
-  fail(actorId !== 'huan' || actor.role !== 'manager', 403, 'FORBIDDEN', 'Chỉ Trần Xuân Huấn có quyền quản lý.', {
+  fail(!['huan','hoc'].includes(actorId) || actor.role !== 'manager', 403, 'FORBIDDEN', 'Cần quyền quản lý cơ sở.', {
     requiredActorId: 'huan', actualActorId: actorId, actualRole: actor.role
   });
 }
 
 function requireApprover(actorId, actor) {
-  fail(!['thuong', 'cong'].includes(actorId) || actor.role !== 'approver', 403, 'FORBIDDEN', 'Chỉ Nguyễn Tấn Thương hoặc Lê Văn Công được cho ý kiến lãnh đạo.', {
-    allowedActorIds: ['thuong', 'cong'], actualActorId: actorId, actualRole: actor.role
+  fail(!['tien', 'cong'].includes(actorId) || actor.role !== 'approver', 403, 'FORBIDDEN', 'Chỉ Đỗ Trung Tiến hoặc Lê Văn Công được cho ý kiến theo cơ sở.', {
+    allowedActorIds: ['tien', 'cong'], actualActorId: actorId, actualRole: actor.role
   });
 }
 
@@ -559,12 +592,13 @@ function roomMap(state) {
 
 function roomValue(payload, existing = null, { creating = false } = {}) {
   const name = textValue(payload.name == null ? existing?.name : payload.name, 'name', { required: true, max: 200 });
-  const roomFunction = textValue(payload.function == null ? existing?.function : payload.function, 'function', { max: 500 });
+  const roomFunction = normalizeRoomFunction(textValue(payload.function == null ? existing?.function : payload.function, 'function', { max: 500 }));
   const capacity = Number(payload.capacity == null ? (existing?.capacity ?? 0) : payload.capacity);
   fail(!Number.isInteger(capacity) || capacity < 0 || capacity > 100000, 400, 'VALIDATION_ERROR', 'Sức chứa phòng không hợp lệ.', { field: 'capacity' });
   const operationalStatus = textValue(payload.operationalStatus == null ? (existing?.operationalStatus || 'Tốt') : payload.operationalStatus, 'operationalStatus', { required: true, max: 50 });
   fail(!roomStatuses.has(operationalStatus), 400, 'VALIDATION_ERROR', 'Tình trạng phòng không hợp lệ.', { field: 'operationalStatus' });
-  return { name, function: roomFunction, capacity, operationalStatus, custom: creating || Boolean(existing?.custom) };
+  const campus = campusValue(payload.campus, existing?.campus, name);
+  return { name, campus, function: roomFunction, capacity, operationalStatus, custom: creating || Boolean(existing?.custom) };
 }
 
 function activeLoanUsesRoom(state, roomName) {
@@ -598,6 +632,9 @@ function applyRoomCommand(state, command, actorId, actor, payload, now) {
     fail(activeReferences.length && (nextValues.name !== current.name || nextValues.operationalStatus !== current.operationalStatus), 409, 'ROOM_IN_USE', 'Không thể đổi tên hoặc tình trạng phòng khi đang có phiếu mượn.', { roomId, loanIds: activeReferences });
     const before = clone(current);
     Object.assign(current, nextValues, { updatedAt: now });
+    for (const asset of state.inventory) {
+      if (asset.room === current.name) asset.campus = current.campus;
+    }
     roomItem = current;
     details = { action: 'update', roomId, before, after: clone(current) };
   }
@@ -635,7 +672,8 @@ function applyInventoryCommand(state, command, actorId, actor, payload, now) {
     const inventoryItems = [];
     for (const [index, row] of rows.entries()) {
       fail(!row || typeof row !== 'object' || Array.isArray(row), 400, 'VALIDATION_ERROR', `Dòng ${index + 1} không hợp lệ.`, { row: index + 1 });
-      const values = inventoryRecordValue(row, null, { creating: true });
+      fail(row.originalCondition && !row.status, 400, 'STATUS_MAPPING_REQUIRED', `Dòng ${index + 1}: cần xác nhận trạng thái trước khi nhập.`, { row: index + 1 });
+      const values = inventoryRoomValue(state, row, null, { creating: true });
       fail(!rooms.has(values.room), 400, 'VALIDATION_ERROR', `Dòng ${index + 1}: phòng không có trong danh mục.`, { row: index + 1, field: 'room' });
       const fingerprint = [values.name, values.model, values.room].map((value) => value.toLocaleLowerCase('vi')).join('\u0000');
       fail(fingerprints.has(fingerprint), 409, 'EQUIPMENT_DUPLICATE', `Dòng ${index + 1}: phương tiện đã có trong danh mục hoặc trùng trong tệp.`, { row: index + 1 });
@@ -661,7 +699,7 @@ function applyInventoryCommand(state, command, actorId, actor, payload, now) {
     fail(reserved.has(assetId.toUpperCase()), 409, 'EQUIPMENT_ID_CONFLICT', `Mã phương tiện ${assetId} đã tồn tại hoặc đã được sử dụng trong lịch sử.`, { assetId });
     inventoryItem = {
       id: assetId,
-      ...inventoryRecordValue(payload, null, { creating: true }),
+      ...inventoryRoomValue(state, payload, null, { creating: true }),
       custom: true,
       createdAt: now,
       updatedAt: now
@@ -674,7 +712,7 @@ function applyInventoryCommand(state, command, actorId, actor, payload, now) {
     assetId = textValue(payload.assetId || payload.id, 'assetId', { required: true, max: 50 }).toUpperCase();
     const current = byId.get(assetId);
     fail(!current, 404, 'EQUIPMENT_NOT_FOUND', `Không tìm thấy phương tiện ${assetId}.`, { assetId });
-    const nextValues = inventoryRecordValue(payload, current);
+    const nextValues = inventoryRoomValue(state, payload, current);
     const borrowedQuantity = activeBorrowedByAsset(state).get(assetId) || 0;
     fail(nextValues.qty < borrowedQuantity, 409, 'EQUIPMENT_IN_USE', `Số lượng không được nhỏ hơn ${borrowedQuantity} thiết bị đang mượn.`, {
       assetId, requested: nextValues.qty, borrowed: borrowedQuantity
@@ -782,7 +820,7 @@ function applyCommand(state, command, actorId, actor, now) {
     if (command.type === 'request_leader') {
       const leaderId = textValue(payload.leaderId || payload.leaderKey, 'leaderId', { required: true, max: 50 });
       const leader = state.staff[leaderId];
-      fail(!leader || !['thuong', 'cong'].includes(leaderId) || leader.role !== 'approver', 400, 'VALIDATION_ERROR', 'Lãnh đạo được xin ý kiến không hợp lệ.', { leaderId });
+      fail(!leader || !['tien', 'cong'].includes(leaderId) || leader.role !== 'approver', 400, 'VALIDATION_ERROR', 'Lãnh đạo được xin ý kiến không hợp lệ.', { leaderId });
       loan.requestedLeaderId = leaderId;
       loan.requestedLeaderKey = leaderId;
       loan.requestedLeaderName = leader.name;
@@ -1037,6 +1075,7 @@ function validateLoadedState(value) {
       name,
       model,
       room: String(asset.room || '').trim(),
+      campus: campusValue(asset.campus, null, asset.room),
       qty,
       status,
       note: String(asset.note || '').trim(),
@@ -1052,7 +1091,7 @@ function validateLoadedState(value) {
     fail(!room || typeof room !== 'object' || Array.isArray(room), 500, 'INVALID_STATE', 'Bản ghi phòng thực hành không hợp lệ.');
     const id = String(room.id || '').trim();
     const name = String(room.name || '').trim();
-    const roomFunction = String(room.function || '').trim();
+    const roomFunction = normalizeRoomFunction(room.function);
     const capacity = Number(room.capacity ?? 0);
     const operationalStatus = String(room.operationalStatus || 'Tốt').trim();
     fail(!id || !name || roomIds.has(id), 500, 'INVALID_STATE', 'Thông tin phòng thực hành bị thiếu hoặc trùng.', { roomId: id });
@@ -1063,6 +1102,7 @@ function validateLoadedState(value) {
       id,
       name,
       function: roomFunction,
+      campus: campusValue(room.campus, null, name),
       capacity,
       operationalStatus,
       custom: Boolean(room.custom),
@@ -1070,6 +1110,10 @@ function validateLoadedState(value) {
       ...(room.updatedAt ? { updatedAt: room.updatedAt } : {})
     };
   });
+  for (const asset of value.inventory) {
+    const assignedRoom = value.rooms.find((room) => room.name === asset.room);
+    if (assignedRoom) asset.campus = assignedRoom.campus;
+  }
   value.schemaVersion = 3;
   value.staff = staff;
   return value;
@@ -1158,9 +1202,9 @@ function executeCommand(currentState, inputCommand) {
   return response;
 }
 
-function enqueueCommand(command) {
+function enqueueCommand(command,principal) {
   const operation = writeQueue.then(async () => {
-    const response = executeCommand(workflowState, command);
+    const response = actionAccess.execute(workflowState, command,principal);
     if (response.duplicate) return response;
     await persistState(response.state);
     workflowState = response.state;
@@ -1244,6 +1288,16 @@ async function route(req, res) {
     throw new ApiError(400, 'INVALID_PATH', 'Đường dẫn không hợp lệ.');
   }
 
+  if(pathname==='/api/action-unlock'){
+    fail(req.method!=='POST',405,'METHOD_NOT_ALLOWED','Chỉ hỗ trợ POST.');
+    json(res,200,actionAccess.unlock(await readRequestJson(req),req.socket.remoteAddress));
+    return;
+  }
+  if(pathname==='/api/offline-instance'){
+    fail(req.method!=='GET',405,'METHOD_NOT_ALLOWED','Chỉ hỗ trợ GET.');
+    json(res,200,{buildId:process.env.KTHS_OFFLINE_BUILD||'',instanceId:process.env.KTHS_OFFLINE_INSTANCE||''});
+    return;
+  }
   if (pathname === '/api/state') {
     fail(req.method !== 'GET' && req.method !== 'HEAD', 405, 'METHOD_NOT_ALLOWED', 'Chỉ hỗ trợ GET /api/state.');
     if (req.method === 'HEAD') {
@@ -1258,7 +1312,7 @@ async function route(req, res) {
   if (pathname === '/api/commands') {
     fail(req.method !== 'POST', 405, 'METHOD_NOT_ALLOWED', 'Chỉ hỗ trợ POST /api/commands.');
     const command = await readRequestJson(req);
-    json(res, 200, await enqueueCommand(command));
+    json(res, 200, await enqueueCommand(command,actionAccess.verify(req.headers)));
     return;
   }
 
@@ -1283,6 +1337,8 @@ async function route(req, res) {
   }
 
   if (pathname === '/api/uploads') {
+    const uploadPrincipal=actionAccess.verify(req.headers);
+    fail(uploadPrincipal.kind==='approver',403,'ACTION_FORBIDDEN','Quyền cho ý kiến không bao gồm tải ảnh lên.');
     fail(req.method !== 'POST', 405, 'METHOD_NOT_ALLOWED', 'Chi ho tro POST /api/uploads.');
     json(res, 201, { ok: true, upload: await saveUpload(req) });
     return;
@@ -1342,6 +1398,7 @@ async function start() {
   const address = server.address();
   const actualPort = typeof address === 'object' && address ? address.port : port;
   console.log(`KTHS server running at http://${host}:${actualPort}/`);
+  if(process.send)process.send({type:'kths-ready',url:`http://${host}:${actualPort}/`});
 }
 
 if (require.main === module) {

@@ -11,12 +11,13 @@ const {
   validateLoadedState
 } = require('./_workflow-core.cjs');
 const { parseEquipmentFile, maxFileBytes } = require('./_equipment-import.cjs');
+const {createActionAccess}=require('./_action-access.cjs');
+const actionAccess=createActionAccess({ApiError,executeCommand,
+  secret:process.env.KTHS_ACTION_SECRET||process.env.SUPABASE_SERVICE_ROLE_KEY||null});
 
 const stateId = 'main';
 const maxUploadBytes = 5 * 1024 * 1024;
 const uploadBucket = 'kths-uploads';
-const authCache = new Map();
-const authCacheTtlMs = 20000;
 // Warm Netlify instances can safely reuse the last state for a command only
 // when the client supplies the same expected version. The CAS PATCH below is
 // still authoritative across instances and rejects stale writes.
@@ -30,12 +31,10 @@ const imageTypes = new Map([
 function env() {
   const url = String(process.env.SUPABASE_URL || '').replace(/\/+$/, '');
   const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '');
-  const publishableKey = String(process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || '');
-  const authEmailDomain = String(process.env.KTHS_AUTH_EMAIL_DOMAIN || 'kths.local').trim() || 'kths.local';
-  if (!url || !serviceKey || !publishableKey) {
-    throw new ApiError(500, 'SUPABASE_CONFIG_MISSING', 'Netlify chưa được cấu hình đầy đủ SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY và SUPABASE_PUBLISHABLE_KEY.');
+  if (!url || !serviceKey) {
+    throw new ApiError(500, 'SUPABASE_CONFIG_MISSING', 'Netlify cần SUPABASE_URL và SUPABASE_SERVICE_ROLE_KEY ở phía máy chủ.');
   }
-  return { url, serviceKey, publishableKey, authEmailDomain };
+  return { url, serviceKey };
 }
 
 function json(statusCode, value, headers = {}) {
@@ -71,53 +70,6 @@ async function supabaseFetch(resource, options = {}) {
   return response;
 }
 
-function bearerToken(event) {
-  const value = String(event.headers?.authorization || event.headers?.Authorization || '').trim();
-  const match = value.match(/^Bearer\s+(.+)$/i);
-  return match?.[1]?.trim() || '';
-}
-
-async function resolveAuth(event) {
-  const token = bearerToken(event);
-  if (!token) throw new ApiError(401, 'AUTH_REQUIRED', 'Vui lòng đăng nhập để tiếp tục.');
-
-  const cached = authCache.get(token);
-  if (cached && cached.expiresAt > Date.now()) return cached.value;
-
-  const { url, publishableKey } = env();
-  const userResponse = await fetch(`${url}/auth/v1/user`, {
-    headers: { apikey: publishableKey, authorization: `Bearer ${token}`, accept: 'application/json' }
-  });
-  if (!userResponse.ok) throw new ApiError(401, 'AUTH_INVALID', 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.');
-  const authUser = await userResponse.json();
-  const userId = String(authUser?.id || '').trim();
-  if (!userId) throw new ApiError(401, 'AUTH_INVALID', 'Không xác định được tài khoản đăng nhập.');
-
-  const profileResponse = await supabaseFetch(`/rest/v1/profiles?id=eq.${encodeURIComponent(userId)}&select=id,staff_key,full_name,title,access_role&limit=1`, {
-    headers: { accept: 'application/json' }
-  });
-  const profiles = await profileResponse.json();
-  const profile = Array.isArray(profiles) ? profiles[0] : null;
-  const staffKey = String(profile?.staff_key || '').trim();
-  if (!profile || !staffKey) throw new ApiError(403, 'PROFILE_REQUIRED', 'Tài khoản chưa được gắn với người dùng KTHS.');
-  const value = { authUser, profile, staffKey };
-  authCache.set(token, { value, expiresAt: Date.now() + authCacheTtlMs });
-  if (authCache.size > 100) {
-    const oldest = authCache.keys().next().value;
-    if (oldest) authCache.delete(oldest);
-  }
-  return value;
-}
-
-function publicProfile(profile) {
-  return {
-    id: profile.id,
-    staffKey: profile.staff_key,
-    fullName: profile.full_name,
-    title: profile.title,
-    accessRole: profile.access_role
-  };
-}
 
 function readSeedState() {
   const file = path.join(__dirname, 'seed-state.json');
@@ -263,12 +215,10 @@ async function route(event) {
 
   if (endpoint === 'config') {
     if (method !== 'GET') throw new ApiError(405, 'METHOD_NOT_ALLOWED', 'Chỉ hỗ trợ GET /api/config.');
-    const { url, publishableKey, authEmailDomain } = env();
+    env();
     return json(200, {
       ok: true,
-      supabaseUrl: url,
-      supabasePublishableKey: publishableKey,
-      authEmailDomain
+      accessMode:'action-password',
     });
   }
 
@@ -301,17 +251,20 @@ async function route(event) {
     return json(200, { ok: true, polling: true, state: await ensureState() });
   }
 
-  const auth = await resolveAuth(event);
+  if(endpoint==='action-unlock'){
+    if(method!=='POST')throw new ApiError(405,'METHOD_NOT_ALLOWED','Chỉ hỗ trợ POST.');
+    return json(200,actionAccess.unlock(parseJsonBody(event),event.headers?.['x-nf-client-connection-ip']||event.headers?.['x-forwarded-for']||'unknown'));
+  }
 
   if (endpoint === 'session') {
-    if (method !== 'GET') throw new ApiError(405, 'METHOD_NOT_ALLOWED', 'Chỉ hỗ trợ GET /api/session.');
-    return json(200, { ok: true, profile: publicProfile(auth.profile) });
+    throw new ApiError(410,'ACCOUNT_LOGIN_REMOVED','Ứng dụng dùng xác thực theo thao tác, không dùng tài khoản đăng nhập.');
   }
+  const principal=actionAccess.verify(event.headers);
 
   if (endpoint === 'equipment-import-preview') {
     if (method !== 'POST') throw new ApiError(405, 'METHOD_NOT_ALLOWED', 'Chỉ hỗ trợ POST xem trước danh sách phương tiện.');
-    if (auth.staffKey !== 'huan' || auth.profile.access_role !== 'manager') {
-      throw new ApiError(403, 'FORBIDDEN', 'Chỉ Trần Xuân Huấn được nhập danh sách phương tiện.');
+    if (principal.kind!=='manager') {
+      throw new ApiError(403, 'FORBIDDEN', 'Cần xác thực quản lý cơ sở để nhập danh sách phương tiện.');
     }
     const filename = safeOriginalName(event.headers?.['x-file-name'] || event.headers?.['X-File-Name'], '.txt');
     const buffer = Buffer.from(event.body || '', event.isBase64Encoded ? 'base64' : 'utf8');
@@ -326,11 +279,9 @@ async function route(event) {
   if (endpoint === 'commands') {
     if (method !== 'POST') throw new ApiError(405, 'METHOD_NOT_ALLOWED', 'Chỉ hỗ trợ POST /api/commands.');
     const command = parseJsonBody(event);
-    command.actorKey = auth.staffKey;
-    delete command.actorId;
     const expectedVersion = Number.isInteger(command.expectedVersion) ? command.expectedVersion : null;
     const current = await ensureState({ expectedVersion });
-    const result = executeCommand(current, command);
+    const result = actionAccess.execute(current, command,principal);
     if (!result.duplicate) await persistState(current.version, result.state);
     // The browser can apply the changed loan/inventory/room and event locally.
     // Keep the authoritative full state on Supabase, but avoid sending the
@@ -341,6 +292,7 @@ async function route(event) {
 
   if (endpoint === 'uploads') {
     if (method !== 'POST') throw new ApiError(405, 'METHOD_NOT_ALLOWED', 'Chỉ hỗ trợ POST /api/uploads.');
+    if(principal.kind==='approver')throw new ApiError(403,'ACTION_FORBIDDEN','Quyền cho ý kiến không bao gồm tải ảnh lên.');
     return json(201, { ok: true, upload: await uploadImage(event) });
   }
 
