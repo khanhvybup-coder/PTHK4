@@ -119,6 +119,15 @@ table { width: 100%; border-collapse: collapse; min-width: 570px; }.usage-panel 
 .secondary-button { border: 1px solid #dfe7ec; background: #fff; color: #536779; }.secondary-button:hover { border-color: #a8bbc8; background: #f8fbfc; }
 .primary-button { border: 1px solid #0b5558; background: #0b5558; color: #fff; box-shadow: 0 4px 10px rgba(11, 85, 88, .16); }.primary-button:hover { background: #073f42; }
 .room-table-panel { padding: 0 18px 12px; }
+.room-campus-tables { display: grid; gap: 20px; }
+.room-campus-heading { display: flex; align-items: center; gap: 12px; margin: 0; padding: 18px 0 8px; color: #0b5558; font-size: 19px; line-height: 1.4; }
+.room-campus-heading small { color: #718091; font-size: 12px; font-weight: 500; }
+.room-campus-tables .rooms-table th:nth-child(1), .room-campus-tables .rooms-table td:nth-child(1) { width: 6%; }
+.room-campus-tables .rooms-table th:nth-child(2), .room-campus-tables .rooms-table td:nth-child(2) { width: 25%; }
+.room-campus-tables .rooms-table th:nth-child(3), .room-campus-tables .rooms-table td:nth-child(3) { width: 30%; }
+.room-campus-tables .rooms-table th:nth-child(4), .room-campus-tables .rooms-table td:nth-child(4) { width: 15%; }
+.room-campus-tables .rooms-table th:nth-child(5), .room-campus-tables .rooms-table td:nth-child(5) { width: 14%; }
+.room-campus-tables .rooms-table th:nth-child(6), .room-campus-tables .rooms-table td:nth-child(6) { width: 10%; }
 .rooms-table { width: 100%; min-width: 820px; table-layout: auto; }
 .rooms-table th:nth-child(1), .rooms-table td:nth-child(1) { width: 7%; }
 .rooms-table th:nth-child(2), .rooms-table td:nth-child(2) { width: 32%; }
@@ -1014,6 +1023,25 @@ table { width: 100%; border-collapse: collapse; min-width: 570px; }.usage-panel 
     width: 32px;
     height: 32px;
   }
+}
+
+/* One paired room/equipment row per campus. */
+#overviewView .overview-campus-section { margin-top: 20px; }
+#overviewView .overview-campus-section[hidden] { display: none; }
+#overviewView .overview-campus-heading { margin: 0 0 10px; padding-left: 10px; border-left: 4px solid #0b6668; color: #0b5558; font-size: 19px; line-height: 1.4; }
+#overviewView .overview-campus-section .top-panels { grid-template-columns: minmax(0, 1.16fr) minmax(0, .84fr); align-items: stretch; margin-bottom: 0; }
+#overviewView .overview-campus-section .panel-header h3 { margin: 0; font-size: 20px; color: #182e43; line-height: 1.3; }
+#overviewView .overview-campus-section table { min-width: 0; table-layout: fixed; }
+#overviewView .overview-campus-section th:first-child { width: 40%; }
+#overviewView .overview-campus-section th:nth-child(2) { width: 19%; }
+#overviewView .overview-campus-section th:nth-child(3) { width: 23%; }
+#overviewView .overview-campus-section th:nth-child(4) { width: 18%; }
+#overviewView .overview-campus-section td { white-space: normal; overflow-wrap: anywhere; }
+#overviewView .overview-campus-empty { margin: -4px 0 10px; color: #718091; font-size: 12px; line-height: 1.5; }
+#overviewView .overview-campus-empty[hidden] { display: none; }
+@media (max-width: 760px) {
+  #overviewView .overview-campus-section .top-panels { grid-template-columns: 1fr; gap: 12px; }
+  #overviewView .overview-campus-section .panel-header h3 { font-size: 17px; }
 }
 
 /* Improve overview panel readability while keeping both lists visually balanced. */

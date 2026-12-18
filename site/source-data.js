@@ -1,4 +1,4 @@
-// Generated from the source inventory; do not add records outside this dataset.
+// Cơ sở 3 and Cơ sở 4 inventory; source assessments are preserved in notes.
 window.KTHS_SOURCE_DATA = {
   "sourceFile": "C:/Users/MyPC/Documents/Codex/2026-06-15/t-i-mu-n-l-m/outputs/index.html",
   "staff": {
@@ -68,14 +68,16 @@ window.KTHS_SOURCE_DATA = {
   "rooms": [
     {
       "name": "Phòng 1 - CS155",
-      "function": "Trung tâm KTPCTP",
+      "function": "Phòng thực hành kỹ thuật phòng, chống tội phạm",
       "capacity": 10,
       "operationalStatus": "Tốt",
       "assetTypes": 24,
       "quantity": 96,
       "statuses": [
         "Tốt"
-      ]
+      ],
+      "id": "source-0",
+      "campus": "Cơ sở 4"
     },
     {
       "name": "Phòng 2 - CS155",
@@ -86,18 +88,22 @@ window.KTHS_SOURCE_DATA = {
       "quantity": 0,
       "statuses": [
         "Tốt"
-      ]
+      ],
+      "id": "source-1",
+      "campus": "Cơ sở 4"
     },
     {
       "name": "Phòng 3 - CS155",
-      "function": "Thực hành giám định KTHS",
+      "function": "Phòng thực hành giám định kỹ thuật hình sự",
       "capacity": 20,
       "operationalStatus": "Tốt",
       "assetTypes": 8,
       "quantity": 36,
       "statuses": [
         "Tốt"
-      ]
+      ],
+      "id": "source-2",
+      "campus": "Cơ sở 4"
     },
     {
       "name": "Phòng 1 - CS200",
@@ -108,15 +114,61 @@ window.KTHS_SOURCE_DATA = {
       "quantity": 0,
       "statuses": [
         "Tốt"
-      ]
+      ],
+      "id": "source-3",
+      "campus": "Cơ sở 4"
     },
     {
       "name": "Phòng 2 - CS200",
-      "function": "Thực hành KNHT",
+      "function": "Thực hành khám nghiệm hiện trường",
       "capacity": 10,
       "operationalStatus": "Tốt",
       "assetTypes": 40,
       "quantity": 46,
+      "statuses": [
+        "Tốt"
+      ],
+      "id": "source-4",
+      "campus": "Cơ sở 4"
+    },
+    {
+      "id": "cs3-room-1",
+      "name": "Phòng 1 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "function": "Thực hành khám nghiệm hiện trường",
+      "capacity": 30,
+      "operationalStatus": "Tốt",
+      "custom": false,
+      "assetTypes": 3,
+      "quantity": 6,
+      "statuses": [
+        "Tốt"
+      ]
+    },
+    {
+      "id": "cs3-room-2",
+      "name": "Phòng 2 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "function": "Phòng thực hành giám định kỹ thuật hình sự",
+      "capacity": 30,
+      "operationalStatus": "Tốt",
+      "custom": false,
+      "assetTypes": 3,
+      "quantity": 6,
+      "statuses": [
+        "Tốt"
+      ]
+    },
+    {
+      "id": "cs3-room-3",
+      "name": "Phòng 3 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "function": "Thực hành kỹ thuật phòng, chống tội phạm",
+      "capacity": 30,
+      "operationalStatus": "Tốt",
+      "custom": false,
+      "assetTypes": 2,
+      "quantity": 2,
       "statuses": [
         "Tốt"
       ]
@@ -130,7 +182,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 3,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-002",
@@ -139,7 +192,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 3,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-003",
@@ -148,7 +202,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 2,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-004",
@@ -157,7 +212,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 2,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-005",
@@ -166,7 +222,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 20,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-006",
@@ -175,7 +232,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 3,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-007",
@@ -184,7 +242,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 3,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-008",
@@ -193,7 +252,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 5,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-009",
@@ -202,7 +262,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 5,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-010",
@@ -211,7 +272,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 2,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-011",
@@ -220,7 +282,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-012",
@@ -229,7 +292,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-013",
@@ -238,7 +302,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 3,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-014",
@@ -247,7 +312,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 2,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-015",
@@ -256,7 +322,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 20,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-016",
@@ -265,7 +332,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-017",
@@ -274,7 +342,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-018",
@@ -283,7 +352,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 5,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-019",
@@ -292,7 +362,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 5,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-020",
@@ -301,7 +372,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 5,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-021",
@@ -310,7 +382,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 5,
       "room": "Phòng 3 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-022",
@@ -319,7 +392,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 5,
       "room": "Phòng 3 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-023",
@@ -328,7 +402,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 5,
       "room": "Phòng 3 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-024",
@@ -337,7 +412,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 5,
       "room": "Phòng 3 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-025",
@@ -346,7 +422,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 5,
       "room": "Phòng 3 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-026",
@@ -355,7 +432,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 5,
       "room": "Phòng 3 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-027",
@@ -364,7 +442,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 5,
       "room": "Phòng 3 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-028",
@@ -373,7 +452,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 3 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-029",
@@ -382,7 +462,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-030",
@@ -391,7 +472,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-031",
@@ -400,7 +482,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-032",
@@ -409,7 +492,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 1 - CS155",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-000",
@@ -417,7 +501,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-010",
@@ -426,7 +511,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-018",
@@ -435,7 +521,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-019",
@@ -444,7 +531,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-020",
@@ -453,7 +541,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-021",
@@ -462,7 +551,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-022",
@@ -471,7 +561,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-023",
@@ -480,7 +571,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-024",
@@ -489,7 +581,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-029",
@@ -498,7 +591,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-030",
@@ -507,7 +601,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-042",
@@ -516,7 +611,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-043",
@@ -525,7 +621,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-044",
@@ -534,7 +631,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-045",
@@ -543,7 +641,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-046",
@@ -552,7 +651,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-047",
@@ -561,7 +661,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-048",
@@ -570,7 +671,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-049",
@@ -579,7 +681,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-050",
@@ -588,7 +691,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-051",
@@ -597,7 +701,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 7,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-052",
@@ -606,7 +711,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-053",
@@ -615,7 +721,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-059",
@@ -624,7 +731,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-060",
@@ -633,7 +741,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-062",
@@ -642,7 +751,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-063",
@@ -651,7 +761,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-064",
@@ -660,7 +771,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-065",
@@ -669,7 +781,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-066",
@@ -678,7 +791,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-073",
@@ -687,7 +801,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-074",
@@ -696,7 +811,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-075",
@@ -705,7 +821,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": "Ống kính to màu đen, trọng lượng khoảng 1kg"
+      "note": "Ống kính to màu đen, trọng lượng khoảng 1kg",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-083",
@@ -714,7 +831,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-084",
@@ -723,7 +841,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": "Vật tư tiêu hao"
+      "note": "Vật tư tiêu hao",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-085",
@@ -732,7 +851,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": "Vật tư tiêu hao"
+      "note": "Vật tư tiêu hao",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-086",
@@ -741,7 +861,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": "Vật tư tiêu hao"
+      "note": "Vật tư tiêu hao",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-087",
@@ -750,7 +871,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": "Vật tư tiêu hao"
+      "note": "Vật tư tiêu hao",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-088",
@@ -759,7 +881,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-103",
@@ -768,7 +891,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-104",
@@ -777,7 +901,8 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-000",
@@ -785,15 +910,113 @@ window.KTHS_SOURCE_DATA = {
       "qty": 1,
       "room": "Phòng 2 - CS200",
       "status": "Tốt",
-      "note": ""
+      "note": "",
+      "campus": "Cơ sở 4"
+    },
+    {
+      "id": "CS3-2026-001",
+      "name": "Đèn KNHT",
+      "model": "NightSearcher - Xuất xứ: Trung Quốc",
+      "room": "Phòng 1 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "qty": 2,
+      "status": "Chờ xác nhận",
+      "category": "Khám nghiệm hiện trường",
+      "custom": false,
+      "note": "Nguồn: Thông kê phương tiện thực hành Khoa KTHS cơ sở chính 2026.xlsx; Sheet1 dòng 8\nĐánh giá gốc: Khá\nChưa được xác nhận trạng thái trong app; chưa cho mượn.\nSerial: JK345663\nNguồn hình thành: Học viện; năm trang bị: 2022\nĐơn vị tính: Bộ; loại tài sản: Chuyên dùng\nCán bộ quản lý theo Excel: Bùi Văn Hoàn\nTổ Khám nghiệm hiện trường quản lý"
+    },
+    {
+      "id": "CS3-2026-002",
+      "name": "Máy chiếu vật thể",
+      "model": "AverVision F50-8M - Xuất xứ: Trung Quốc",
+      "room": "Phòng 1 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "qty": 1,
+      "status": "Chờ xác nhận",
+      "category": "Khám nghiệm hiện trường",
+      "custom": false,
+      "note": "Nguồn: Thông kê phương tiện thực hành Khoa KTHS cơ sở chính 2026.xlsx; Sheet1 dòng 9\nĐánh giá gốc: TB\nChưa được xác nhận trạng thái trong app; chưa cho mượn.\nSerial: H78392748\nNguồn hình thành: Tự trang cấp; năm trang bị: 2017\nĐơn vị tính: Bộ; loại tài sản: Chuyên dùng\nCán bộ quản lý theo Excel: Bùi Văn Hoàn\nTổ Khám nghiệm hiện trường quản lý"
+    },
+    {
+      "id": "CS3-2026-003",
+      "name": "Valy KNHT",
+      "model": "Xuất xứ: Trung Quốc",
+      "room": "Phòng 1 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "qty": 3,
+      "status": "Chờ xác nhận",
+      "category": "Khám nghiệm hiện trường",
+      "custom": false,
+      "note": "Nguồn: Thông kê phương tiện thực hành Khoa KTHS cơ sở chính 2026.xlsx; Sheet1 dòng 10\nĐánh giá gốc: Kém\nChưa được xác nhận trạng thái trong app; chưa cho mượn.\nModel chưa được kê khai trong Excel.\nNguồn hình thành: Học viện; năm trang bị: 2019\nĐơn vị tính: Cái; loại tài sản: Chuyên dùng\nCán bộ quản lý theo Excel: Dùng chung\nTổ Khám nghiệm hiện trường quản lý"
+    },
+    {
+      "id": "CS3-2026-004",
+      "name": "Máy VSC 40HD + máy tính để bàn Dell",
+      "model": "VSC 40HD - Xuất xứ: Anh",
+      "room": "Phòng 2 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "qty": 2,
+      "status": "Chờ xác nhận",
+      "category": "Giám định kỹ thuật hình sự",
+      "custom": false,
+      "note": "Nguồn: Thông kê phương tiện thực hành Khoa KTHS cơ sở chính 2026.xlsx; Sheet1 dòng 13\nĐánh giá gốc: Không SD được\nChưa được xác nhận trạng thái trong app; chưa cho mượn.\nĐề xuất thanh lý trong Excel; chưa phải quyết định thanh lý.\nSerial: HD1235990\nNguồn hình thành: Học viện; năm trang bị: 2018\nĐơn vị tính: Bộ; loại tài sản: Chuyên dùng\nCán bộ quản lý theo Excel: Nguyễn Thị Yến\nTổ Giám định kỹ thuật hình sự quản lý"
+    },
+    {
+      "id": "CS3-2026-005",
+      "name": "Tủ xấy cho Ninhydrin, DFO",
+      "model": "DFC100A - Xuất xứ: Mỹ",
+      "room": "Phòng 2 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "qty": 2,
+      "status": "Tốt",
+      "category": "Giám định kỹ thuật hình sự",
+      "custom": false,
+      "note": "Nguồn: Thông kê phương tiện thực hành Khoa KTHS cơ sở chính 2026.xlsx; Sheet1 dòng 14\nĐánh giá gốc: Tốt\nNguồn hình thành: Đề án 29; năm trang bị: 2026\nĐơn vị tính: Bộ; loại tài sản: Chuyên dùng\nCán bộ quản lý theo Excel: Trần Quyết\nTổ Giám định kỹ thuật hình sự quản lý"
+    },
+    {
+      "id": "CS3-2026-006",
+      "name": "Bộ xông iot",
+      "model": "FUM250 - Xuất xứ: Mỹ",
+      "room": "Phòng 2 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "qty": 2,
+      "status": "Tốt",
+      "category": "Giám định kỹ thuật hình sự",
+      "custom": false,
+      "note": "Nguồn: Thông kê phương tiện thực hành Khoa KTHS cơ sở chính 2026.xlsx; Sheet1 dòng 15\nĐánh giá gốc: Tốt\nNguồn hình thành: Đề án 29; năm trang bị: 2026\nĐơn vị tính: Bộ; loại tài sản: Chuyên dùng\nCán bộ quản lý theo Excel: Trần Quyết\nTổ Giám định kỹ thuật hình sự quản lý"
+    },
+    {
+      "id": "CS3-2026-007",
+      "name": "Hệ thống nâng cao chất lượng hình ảnh video",
+      "model": "TS 64 - Xuất xứ: Anh",
+      "room": "Phòng 3 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "qty": 1,
+      "status": "Tốt",
+      "category": "Phương tiện kỹ thuật phòng, chống tội phạm",
+      "custom": false,
+      "note": "Nguồn: Thông kê phương tiện thực hành Khoa KTHS cơ sở chính 2026.xlsx; Sheet1 dòng 18\nĐánh giá gốc: Tốt\nNguồn hình thành: Đề án 29; năm trang bị: 2026\nĐơn vị tính: HT; loại tài sản: Tài sản đặc biệt\nCán bộ quản lý theo Excel: Lê Văn Tùng\nTổ Kỹ thuật phòng, chống tội phạm quản lý"
+    },
+    {
+      "id": "CS3-2026-008",
+      "name": "Máy tính xách tay kèm theo hệ thống nâng cao chất lượng hình ảnh video",
+      "model": "AORUS 16X (X6LAG) - Xuất xứ: Đài Loan",
+      "room": "Phòng 3 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "qty": 1,
+      "status": "Tốt",
+      "category": "Phương tiện kỹ thuật phòng, chống tội phạm",
+      "custom": false,
+      "note": "Nguồn: Thông kê phương tiện thực hành Khoa KTHS cơ sở chính 2026.xlsx; Sheet1 dòng 19\nĐánh giá gốc: Tốt\nNguồn hình thành: Đề án 29; năm trang bị: 2026\nĐơn vị tính: Chiếc; loại tài sản: Tài sản đặc biệt\nCán bộ quản lý theo Excel: Lê Văn Tùng\nTổ Kỹ thuật phòng, chống tội phạm quản lý"
     }
   ],
   "summary": {
-    "roomCount": 3,
-    "typeCount": 74,
-    "quantity": 180,
+    "roomCount": 8,
+    "typeCount": 80,
+    "quantity": 192,
     "statusCounts": {
-      "Tốt": 180
+      "Tốt": 184,
+      "Chờ xác nhận": 8
     }
   }
 };

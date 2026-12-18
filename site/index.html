@@ -74,30 +74,9 @@
               <span class="bell-icon" aria-hidden="true"></span>
               <span class="notification-count" id="notificationCount" hidden aria-hidden="true"></span>
             </button>
-            <button class="password-top-button" id="passwordTopButton" type="button" aria-expanded="false" aria-controls="topProfileMenu">
-              <span class="password-top-icon" aria-hidden="true"></span>
-              <span>Mật khẩu</span>
-            </button>
-            <div class="top-profile-wrap">
-              <button class="profile-top" id="topProfileButton" aria-expanded="false" aria-controls="topProfileMenu">
-                <span class="avatar" id="topProfileAvatar">XH</span>
-                <span class="profile-name" id="topProfileName">Trần Xuân Huấn</span>
-                <span class="chevron dark">⌄</span>
-              </button>
-              <div class="profile-menu top-profile-menu" id="topProfileMenu" hidden>
-                <div class="profile-menu-title">Người dùng và phân quyền</div>
-                <div id="topProfileOptions"></div>
-              </div>
-            </div>
           </div>
         </header>
 
-        <section class="auth-data-gate" id="authDataGate" hidden aria-labelledby="authDataGateTitle">
-          <div class="auth-data-gate-icon" aria-hidden="true">&#128274;</div>
-          <h2 id="authDataGateTitle">Xác thực để xem dữ liệu</h2>
-          <p>Nhập mật khẩu của người dùng hiện tại để tải thông tin mượn - trả, phiếu và thống kê.</p>
-          <button class="primary-button auth-data-gate-button" id="authDataGateButton" type="button">Nhập mật khẩu</button>
-        </section>
 
         <div class="content-wrap" id="overviewView">
           <section class="metrics-grid" aria-label="Chỉ số tổng quan">
@@ -133,21 +112,44 @@
             </article>
           </section>
 
-          <section class="split-grid top-panels">
-            <article class="panel usage-panel">
-              <div class="panel-header"><h2>Tổng hợp phòng thực hành</h2><button class="link-button" data-toast="Đã mở danh sách phòng thực hành">Xem tất cả</button></div>
-              <div class="table-scroll">
-                <table>
-                  <thead><tr><th>Phòng thực hành</th><th>Loại phương tiện</th><th>Tổng số lượng</th><th>Tình trạng</th></tr></thead>
-                  <tbody id="overviewRoomRows"></tbody>
-                </table>
-              </div>
-            </article>
+          <section class="overview-campus-section" id="overviewCampus3Section" aria-labelledby="overviewCampus3Heading">
+            <h2 class="overview-campus-heading" id="overviewCampus3Heading">Cơ sở 3</h2>
+            <div class="split-grid top-panels">
+              <article class="panel usage-panel">
+                <div class="panel-header"><h3>Tổng hợp phòng thực hành</h3><button class="link-button" type="button" data-overview-target="rooms" data-campus="Cơ sở 3">Xem tất cả</button></div>
+                <div class="table-scroll">
+                  <table aria-label="Phòng thực hành Cơ sở 3">
+                    <thead><tr><th>Phòng thực hành</th><th>Loại phương tiện</th><th>Tổng số lượng</th><th>Tình trạng</th></tr></thead>
+                    <tbody id="overviewRoomRowsCs3"></tbody>
+                  </table>
+                </div>
+              </article>
+              <article class="panel loans-panel">
+                <div class="panel-header"><h3>Phương tiện theo nhóm</h3><button class="link-button" type="button" data-overview-target="equipment" data-campus="Cơ sở 3">Xem tất cả</button></div>
+                <p class="overview-campus-empty" id="overviewCampus3Empty" hidden>Chưa có phương tiện được nhập cho cơ sở này.</p>
+                <div class="loan-list" id="overviewAssetRowsCs3" aria-label="Thống kê phương tiện Cơ sở 3"></div>
+              </article>
+            </div>
+          </section>
 
-            <article class="panel loans-panel">
-              <div class="panel-header"><h2>Phương tiện theo nhóm</h2><button class="link-button" data-toast="Đã mở danh sách phương tiện">Xem tất cả</button></div>
-              <div class="loan-list" id="overviewAssetRows"></div>
-            </article>
+          <section class="overview-campus-section" id="overviewCampus4Section" aria-labelledby="overviewCampus4Heading">
+            <h2 class="overview-campus-heading" id="overviewCampus4Heading">Cơ sở 4</h2>
+            <div class="split-grid top-panels">
+              <article class="panel usage-panel">
+                <div class="panel-header"><h3>Tổng hợp phòng thực hành</h3><button class="link-button" type="button" data-overview-target="rooms" data-campus="Cơ sở 4">Xem tất cả</button></div>
+                <div class="table-scroll">
+                  <table aria-label="Phòng thực hành Cơ sở 4">
+                    <thead><tr><th>Phòng thực hành</th><th>Loại phương tiện</th><th>Tổng số lượng</th><th>Tình trạng</th></tr></thead>
+                    <tbody id="overviewRoomRowsCs4"></tbody>
+                  </table>
+                </div>
+              </article>
+              <article class="panel loans-panel">
+                <div class="panel-header"><h3>Phương tiện theo nhóm</h3><button class="link-button" type="button" data-overview-target="equipment" data-campus="Cơ sở 4">Xem tất cả</button></div>
+                <p class="overview-campus-empty" id="overviewCampus4Empty" hidden>Chưa có phương tiện được nhập cho cơ sở này.</p>
+                <div class="loan-list" id="overviewAssetRowsCs4" aria-label="Thống kê phương tiện Cơ sở 4"></div>
+              </article>
+            </div>
           </section>
 
         </div>
@@ -198,15 +200,8 @@
             </div>
           </section>
 
-          <section class="panel room-table-panel">
-            <div class="table-scroll">
-              <table class="rooms-table">
-                <thead><tr><th>STT</th><th>Phòng thực hành</th><th>Công năng</th><th>Sức chứa</th><th>Tình trạng</th><th>Thao tác</th></tr></thead>
-                <tbody id="roomsTableBody"></tbody>
-              </table>
-            </div>
-            <div class="room-pagination" id="roomPagination" hidden></div>
-          </section>
+          <section class="room-campus-tables" id="roomsTableBody" aria-label="Danh sách phòng theo cơ sở"></section>
+          <div class="room-pagination" id="roomPagination" hidden></div>
         </div>
 
         <div class="content-wrap view-hidden" id="equipmentView">
@@ -301,8 +296,8 @@
               <div class="borrow-form-grid">
                 <div class="borrow-form-column">
                   <label class="form-field" id="borrowerAccountField">
-                    <span>Người mượn <b>*</b></span>
-                    <select id="borrowerName" class="form-control" required></select>
+                    <span>Thông tin đăng ký</span>
+                    <select id="borrowerName" class="form-control" hidden disabled></select>
                   </label>
                   <div class="external-borrower-fields" id="externalBorrowerFields" hidden>
                     <label class="form-field">
@@ -338,7 +333,7 @@
                   </div>
                   <label class="form-field form-field-note">
                     <span>Ghi chú</span>
-                    <textarea id="borrowNote" class="form-control" rows="3" placeholder="Nhập ghi chú..."></textarea>
+                    <textarea id="borrowNote" class="form-control" rows="3" placeholder="Nhập ghi chú (nếu không có, ghi Không)..." required></textarea>
                   </label>
                 </div>
               </div>
@@ -603,7 +598,7 @@
           <label class="equipment-dialog-field equipment-dialog-wide" id="equipmentModelField"><span>Model/Hãng sản xuất/Xuất xứ</span><textarea class="form-control" id="equipmentEditModel" rows="3" maxlength="500" required></textarea></label>
           <label class="equipment-dialog-field" id="equipmentRoomField"><span>Phòng</span><select class="form-control" id="equipmentEditRoom" required></select></label>
           <label class="equipment-dialog-field" id="equipmentQuantityField"><span>Tổng</span><input class="form-control" id="equipmentEditQuantity" type="number" min="1" max="100000" step="1" required /></label>
-          <label class="equipment-dialog-field" id="equipmentStatusField"><span>Tình trạng</span><select class="form-control" id="equipmentEditStatus" required><option>Tốt</option><option>Hư hỏng</option><option>Bảo trì</option><option>Sửa chữa</option><option>Thanh lý</option></select></label>
+          <label class="equipment-dialog-field" id="equipmentStatusField"><span>Tình trạng</span><select class="form-control" id="equipmentEditStatus" required><option>Tốt</option><option>Hư hỏng</option><option>Bảo trì</option><option>Sửa chữa</option><option>Thanh lý</option><option>Chờ xác nhận</option></select></label>
           <label class="equipment-dialog-field equipment-dialog-wide" id="equipmentNoteField"><span>Ghi chú hư hỏng, bảo trì, sửa chữa hoặc thanh lý</span><textarea class="form-control" id="equipmentEditNote" rows="4" maxlength="2000" placeholder="Nhập nội dung ghi nhận..."></textarea></label>
         </div>
         <div class="equipment-dialog-actions">
@@ -629,7 +624,8 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="deploy-config.js"></script>
     <script src="source-data.js"></script>
-    <script src="supabase-auth.js"></script>
+    <script src="campuses.js"></script>
+    <script src="action-access.js"></script>
     <script src="app.js"></script>
     <script src="workflow.js"></script>
   </body>

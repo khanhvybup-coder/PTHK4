@@ -38,6 +38,17 @@ const validSourceAssets = (sourceData.assets || []).filter((asset) => {
 let liveWorkflowState = { version: 0, loans: [], events: [] };
 let equipmentData = [];
 let roomData = [];
+const campusOf = (record) => window.KTHSCampuses.campusOf(record);
+const normalizeRoomFunction = (value) => window.KTHSCampuses.roomFunction(value);
+function equipmentCampusOf(asset) {
+  const room = roomData.find((item) => item.name === asset?.room);
+  return campusOf(room || asset);
+}
+window.addEventListener('kths:campusfilter', (event) => {
+  if (event.detail?.id === 'overviewCampus') renderOverviewSourcePanels();
+  if (event.detail?.id === 'equipmentCampus') filterEquipment();
+  if (event.detail?.id === 'borrowEquipmentCampus') renderBorrowEquipmentPicker();
+});
 const borrowEquipmentSelection = new Map();
 let borrowEquipmentPickerQuery = '';
 let borrowEquipmentPickerCategory = equipmentCategories[0];
@@ -85,6 +96,7 @@ function accessGroupFor(key, user = sourceData.staff[key]) {
 }
 
 function activeAccessGroup() {
+  if(window.KTHS_ACTION_MODE)return 'manager';
   return accessGroupFor(activeUserKey);
 }
 
@@ -128,6 +140,7 @@ function applyRoleAccess() {
 }
 
 function canManageInventory() {
+  if(window.KTHS_ACTION_MODE)return true; // Controls are visible; server checks every write.
   const user = sourceData.staff[activeUserKey];
   return activeUserKey === 'huan' && user?.role === 'manager' && isUserAuthenticated();
 }
@@ -172,6 +185,7 @@ function passwordForUser(key) {
 }
 
 function isUserAuthenticated(key = activeUserKey) {
+  if(window.KTHS_ACTION_MODE)return true; // UI availability only, not write authority.
   if (window.KTHSAuth?.isAvailable?.()) return window.KTHSAuth.isAuthenticated(key);
   return authenticatedUserKey === key;
 }
@@ -198,6 +212,7 @@ function focusPasswordInput(key = activeUserKey) {
 }
 
 function requireAuthentication() {
+  if(window.KTHS_ACTION_MODE)return true;
   if (isUserAuthenticated()) return true;
   setTopProfileMenuMode('password');
   const menu = document.getElementById('topProfileMenu');
@@ -229,6 +244,7 @@ function closeTopProfileMenu() {
 }
 
 async function authenticateUser(key, value) {
+  if(window.KTHS_ACTION_MODE)return false;
   if (key !== activeUserKey) return false;
   const input = document.querySelector(`.profile-password-input[data-password-for="${CSS.escape(key)}"]`);
   if (window.KTHSAuth?.isAvailable?.()) {
@@ -273,6 +289,7 @@ async function authenticateUser(key, value) {
 }
 
 async function changeUserPassword(key) {
+  if(window.KTHS_ACTION_MODE)return;
   if (key !== activeUserKey) {
     showToast('Hãy chọn người dùng trước khi đổi mật khẩu');
     return;
@@ -313,6 +330,7 @@ window.KTHSIsAuthenticated = () => isUserAuthenticated();
 window.KTHSRequireAuthentication = requireAuthentication;
 
 function renderProfileOptions(containerId, { passwordOnly = false } = {}) {
+  if(window.KTHS_ACTION_MODE)return;
   const container = document.getElementById(containerId);
   if (!container) return;
   const entries = passwordOnly && containerId === 'topProfileOptions'
@@ -380,27 +398,65 @@ function setActiveUser(key, { notify = true, skipAuthSignOut = false } = {}) {
 }
 
 function renderOverviewSourcePanels() {
-  const inventory = currentEquipmentCatalog();
-  const rooms = roomData;
-  const roomBody = document.getElementById('overviewRoomRows');
-  if (roomBody) roomBody.innerHTML = rooms.map((room) => {
-    const assets = inventory.filter((asset) => asset.room === room.name);
-    const quantity = assets.reduce((sum, asset) => sum + Math.max(0, Number(asset.qty || 0)), 0);
-    const status = normalizeRoomOperationalStatus(room.operationalStatus);
-    const statusClass = status === 'Tốt' ? 'success' : status === 'Đang bảo trì' ? 'warning' : 'danger';
-    return `<tr><td><a href="#">${escapeHtml(room.name)}</a></td><td>${assets.length}</td><td>${quantity}</td><td><span class="status ${statusClass}">${escapeHtml(status)}</span></td></tr>`;
-  }).join('');
-  const assetBody = document.getElementById('overviewAssetRows');
-  if (assetBody) assetBody.innerHTML = equipmentCategories.map((category, index) => {
-    const assets = inventory.filter((asset) => (equipmentCategories.includes(asset.category) ? asset.category : suggestedEquipmentCategory(asset)) === category);
-    const quantity = assets.reduce((sum, asset) => sum + Math.max(0, Number(asset.qty) || 0), 0);
-    return `<div class="loan-row overview-group-row"><b class="row-number">${index + 1}</b><span class="loan-icon" aria-hidden="true">☷</span><div class="loan-copy"><strong>${escapeHtml(category)}</strong></div><div class="loan-meta"><strong class="overview-group-quantity">${quantity}</strong><small>đơn vị</small></div></div>`;
-  }).join('');
+  updateOverviewCampusMetrics();
+  const selectedCampus = document.getElementById('overviewCampus')?.value || '';
+  const catalog = currentEquipmentCatalog();
+  for (const number of [3, 4]) {
+    const campus = `Cơ sở ${number}`;
+    const section = document.getElementById(`overviewCampus${number}Section`);
+    if (section) section.hidden = Boolean(selectedCampus && selectedCampus !== campus);
+    const inventory = catalog.filter((asset) => equipmentCampusOf(asset) === campus);
+    const rooms = roomData.filter((room) => campusOf(room) === campus);
+    const roomBody = document.getElementById(`overviewRoomRowsCs${number}`);
+    if (roomBody) roomBody.innerHTML = rooms.map((room) => {
+      const assets = inventory.filter((asset) => asset.room === room.name);
+      const quantity = assets.reduce((sum, asset) => sum + Math.max(0, Number(asset.qty || 0)), 0);
+      const status = normalizeRoomOperationalStatus(room.operationalStatus);
+      const statusClass = status === 'Tốt' ? 'success' : status === 'Đang bảo trì' ? 'warning' : 'danger';
+      return `<tr><td><a href="#">${escapeHtml(room.name)}</a></td><td>${assets.length}</td><td>${quantity}</td><td><span class="status ${statusClass}">${escapeHtml(status)}</span></td></tr>`;
+    }).join('');
+    const assetBody = document.getElementById(`overviewAssetRowsCs${number}`);
+    if (assetBody) assetBody.innerHTML = equipmentCategories.map((category, index) => {
+      const assets = inventory.filter((asset) => (equipmentCategories.includes(asset.category) ? asset.category : suggestedEquipmentCategory(asset)) === category);
+      const quantity = assets.reduce((sum, asset) => sum + Math.max(0, Number(asset.qty) || 0), 0);
+      return `<div class="loan-row overview-group-row"><b class="row-number">${index + 1}</b><span class="loan-icon" aria-hidden="true">☷</span><div class="loan-copy"><strong>${escapeHtml(category)}</strong></div><div class="loan-meta"><strong class="overview-group-quantity">${quantity}</strong><small>đơn vị</small></div></div>`;
+    }).join('');
+    const empty = document.getElementById(`overviewCampus${number}Empty`);
+    if (empty) empty.hidden = inventory.length > 0;
+  }
 }
 
 function refreshOverviewData() {
   refreshOperationalMetrics();
   renderOverviewSourcePanels();
+}
+
+function updateOverviewCampusMetrics() {
+  const campus = document.getElementById('overviewCampus')?.value || '';
+  const rooms = roomData.filter((room) => !campus || campusOf(room) === campus);
+  const inventory = currentEquipmentCatalog().filter((asset) => !campus || equipmentCampusOf(asset) === campus);
+  const overdueByAsset = new Map();
+  for (const loan of liveWorkflowState.loans || []) {
+    if (loan.status !== 'borrowing' || !loan.expectedReturnDate || loan.expectedReturnDate >= businessDate()) continue;
+    for (const item of workflowEquipment(loan)) {
+      const id = item.assetId || item.id;
+      overdueByAsset.set(id, (overdueByAsset.get(id) || 0) + Math.max(0, Number(item.quantity || item.qty || 0)));
+    }
+  }
+  const totals = inventory.reduce((result, asset) => {
+    const quantity = Math.max(0, Number(asset.qty) || 0);
+    const borrowed = Math.min(quantity, Math.max(0, Number(asset.borrowedQty) || 0));
+    result.total += quantity;
+    result.borrowed += borrowed;
+    result.overdue += Math.min(borrowed, overdueByAsset.get(asset.id) || 0);
+    if (asset.status === 'Tốt') result.available += quantity - borrowed;
+    return result;
+  }, { total: 0, borrowed: 0, overdue: 0, available: 0 });
+  setMetricValue('overviewRoomTotal', rooms.length);
+  setMetricValue('overviewEquipmentTotal', totals.total);
+  setMetricValue('overviewBorrowed', totals.borrowed);
+  setMetricValue('overviewOverdue', totals.overdue);
+  setMetricValue('overviewAvailable', totals.available);
 }
 
 function staffOptionMarkup({ approversOnly = false } = {}) {
@@ -413,7 +469,7 @@ function roomOptionMarkup() {
   const rooms = roomData.length ? roomData : sourceData.rooms;
   const roomOptions = rooms
     .filter((room) => String(room?.name || '').trim() && String(room.name).trim() !== 'Khác')
-    .map((room) => `<option value="${escapeHtml(room.name)}">${escapeHtml(room.name)}</option>`)
+    .map((room) => `<option value="${escapeHtml(room.name)}">${escapeHtml(campusOf(room))} · ${escapeHtml(room.name)}</option>`)
     .join('');
   return roomOptions + '<option value="Khác">Khác</option>';
 }
@@ -554,6 +610,8 @@ function renderBorrowEquipmentOptions() {
   if (!container) return;
   const query = normalizeBorrowEquipmentQuery(borrowEquipmentPickerQuery);
   const items = borrowEquipmentCatalog().filter((asset) => {
+    const campus = document.getElementById('borrowEquipmentCampus')?.value || '';
+    if (campus && equipmentCampusOf(asset) !== campus) return false;
     if (asset.category !== borrowEquipmentPickerCategory) return false;
     if (!query) return true;
     return normalizeBorrowEquipmentQuery([asset.name, asset.model, asset.room].join(' ')).includes(query);
@@ -577,7 +635,7 @@ function renderBorrowEquipmentOptions() {
         : remaining > 0
           ? `Tổng ${total}, đang mượn ${borrowed}, còn ${remaining}`
           : `Tổng ${total}, hiện đã mượn hết`;
-    const details = [asset.room || 'Chưa xếp phòng', statusText].filter(Boolean).join(' · ');
+    const details = [equipmentCampusOf(asset), asset.room || 'Chưa xếp phòng', statusText].filter(Boolean).join(' · ');
     return `<div class="borrow-equipment-option${checked ? ' is-selected' : ''}${!lendable ? ' is-unavailable' : ''}${issue ? ' is-invalid' : ''}" data-asset-id="${escapeHtml(asset.id)}">
       <label class="borrow-equipment-choice">
         <input class="borrow-equipment-checkbox" type="checkbox" value="${escapeHtml(asset.id)}"${checked ? ' checked' : ''}${!checked && !lendable ? ' disabled' : ''} />
@@ -622,6 +680,8 @@ function resetBorrowEquipmentSelection() {
   borrowEquipmentSelection.clear();
   borrowEquipmentPickerQuery = '';
   borrowEquipmentPickerCategory = equipmentCategories[0];
+  const campusSelect = document.getElementById('borrowEquipmentCampus');
+  if (campusSelect) campusSelect.value = '';
   const search = document.getElementById('borrowEquipmentSearch');
   const toggle = document.getElementById('borrowEquipmentToggle');
   if (search) search.value = '';
@@ -639,6 +699,8 @@ function validateBorrowEquipmentSelection({ focus = false } = {}) {
     const invalidAssetId = validation.issues[0]?.assetId;
     const invalidAsset = borrowEquipmentCatalog().find((asset) => asset.id === invalidAssetId);
     if (invalidAsset?.category) borrowEquipmentPickerCategory = invalidAsset.category;
+    const campusSelect = document.getElementById('borrowEquipmentCampus');
+    if (campusSelect && invalidAsset) campusSelect.value = equipmentCampusOf(invalidAsset);
     setBorrowEquipmentPickerOpen(true);
     setTimeout(() => {
       const target = invalidAssetId
@@ -670,6 +732,7 @@ function populateWorkflowSourceOptions() {
   ['borrowerName', 'handoffRecipient', 'returnBorrower'].forEach((id) => {
     const select = document.getElementById(id);
     if (!select) return;
+    if(window.KTHS_ACTION_MODE && id==='borrowerName')return;
     const previousValue = select.value;
     select.innerHTML = staffOptionMarkup();
     const preferredValue = id === 'borrowerName'
@@ -684,7 +747,7 @@ function populateWorkflowSourceOptions() {
     if ([...borrowRoom.options].some((option) => option.value === previousValue)) borrowRoom.value = previousValue;
   }
   const leader = document.getElementById('approvalLeader');
-  if (leader) {
+  if (leader && !window.KTHS_ACTION_MODE) {
     const previousValue = leader.value;
     leader.innerHTML = staffOptionMarkup({ approversOnly: true });
     if ([...leader.options].some((option) => option.value === previousValue)) leader.value = previousValue;
@@ -775,6 +838,25 @@ document.querySelectorAll('.nav-item').forEach((item) => {
     setMobileNavigation(false);
     clearTimeout(toastTimer);
     toast.classList.remove('show');
+  });
+});
+
+document.querySelectorAll('[data-overview-target]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const isRooms = button.dataset.overviewTarget === 'rooms';
+    const target = isRooms ? roomsView : equipmentView;
+    if (!switchView(target, isRooms ? 'Phòng thực hành' : 'Phương tiện')) return;
+    const selector = document.getElementById(isRooms ? 'roomBuilding' : 'equipmentCampus');
+    if (selector) selector.value = button.dataset.campus || '';
+    if (isRooms) filterRooms();
+    else {
+      if (equipmentSearch) equipmentSearch.value = '';
+      if (equipmentCategory) equipmentCategory.value = '';
+      if (equipmentRoom) equipmentRoom.value = '';
+      if (equipmentStatus) equipmentStatus.value = '';
+      filterEquipment();
+    }
+    window.KTHSCampuses.paintAll();
   });
 });
 
@@ -893,8 +975,8 @@ const roomPageSize = 5;
 let roomPage = 1;
 let roomSequence = 0;
 let editingRoomId = null;
-const storedRoomEdits = JSON.parse(localStorage.getItem('kthsRoomEditsV3') || '{}');
-const deletedRoomIds = new Set(JSON.parse(localStorage.getItem('kthsDeletedRoomIdsV3') || '[]'));
+const storedRoomEdits = window.KTHS_ACTION_MODE ? {} : JSON.parse(localStorage.getItem('kthsRoomEditsV3') || '{}');
+const deletedRoomIds = new Set(window.KTHS_ACTION_MODE ? [] : JSON.parse(localStorage.getItem('kthsDeletedRoomIdsV3') || '[]'));
 const roomOperationalStatuses = ['Tốt', 'Đang bảo trì', 'Ngừng hoạt động'];
 
 function normalizeRoomOperationalStatus(value) {
@@ -905,7 +987,8 @@ function normalizeRoomRecord(room) {
   return {
     id: String(room?.id || '').trim(),
     name: String(room?.name || '').trim(),
-    function: String(room?.function || '').trim(),
+    campus: campusOf(room),
+    function: normalizeRoomFunction(room?.function),
     capacity: Math.max(0, Number(room?.capacity ?? 0)),
     operationalStatus: normalizeRoomOperationalStatus(room?.operationalStatus),
     statuses: Array.isArray(room?.statuses) ? room.statuses : [],
@@ -918,7 +1001,7 @@ function syncRoomData(state) {
   serverRoomsReady = true;
   const localMigrationPending = hasLocalRoomMigration
     && localStorage.getItem(ROOM_SERVER_MIGRATION_KEY) !== 'done';
-  if (localMigrationPending) return false;
+  if (localMigrationPending && !window.KTHS_ACTION_MODE) return false;
   const nextRooms = state.rooms.map(normalizeRoomRecord).filter((room) => room.id && room.name);
   const changed = JSON.stringify(nextRooms) !== JSON.stringify(roomData.map(normalizeRoomRecord));
   if (changed) roomData = nextRooms;
@@ -935,12 +1018,13 @@ function roomHasActiveLoan(roomName) {
 }
 
 roomData = sourceData.rooms.map((room) => {
-  const id = `source-${roomSequence++}`;
+  const id = room.id || `source-${roomSequence++}`;
   return {
     id,
     name: storedRoomEdits[id]?.name || room.name,
-    function: storedRoomEdits[id]?.function || '',
-    capacity: storedRoomEdits[id]?.capacity || '',
+    campus: storedRoomEdits[id]?.campus || campusOf(room),
+    function: normalizeRoomFunction(storedRoomEdits[id]?.function ?? room.function),
+    capacity: storedRoomEdits[id]?.capacity ?? room.capacity ?? '',
     operationalStatus: normalizeRoomOperationalStatus(storedRoomEdits[id]?.operationalStatus),
     statuses: room.statuses || []
   };
@@ -950,7 +1034,8 @@ roomData.push(...Object.entries(storedRoomEdits)
   .map(([id, room]) => ({
     id,
     name: room.name || '',
-    function: room.function || '',
+    campus: campusOf(room),
+    function: normalizeRoomFunction(room.function),
     capacity: room.capacity || '',
     operationalStatus: normalizeRoomOperationalStatus(room.operationalStatus),
     statuses: []
@@ -969,6 +1054,7 @@ function saveRoomEdits() {
   if (serverRoomsReady) return;
   const payload = Object.fromEntries(roomData.map((room) => [room.id, {
     name: room.name,
+    campus: campusOf(room),
     function: room.function,
     capacity: room.capacity,
     operationalStatus: normalizeRoomOperationalStatus(room.operationalStatus),
@@ -988,6 +1074,7 @@ function migratedRoomId(roomName) {
 }
 
 async function migrateLocalRoomsToServer() {
+  if(window.KTHS_ACTION_MODE)return;
   if (!workflowServerMode || !serverRoomsReady || !hasLocalRoomMigration || roomMigrationInFlight) return;
   if (!canManageInventory() || localStorage.getItem(ROOM_SERVER_MIGRATION_KEY) === 'done') return;
   roomMigrationInFlight = true;
@@ -1002,12 +1089,14 @@ async function migrateLocalRoomsToServer() {
       const payload = {
         roomId,
         name: localRoom.name,
+        campus: campusOf(localRoom),
         function: localRoom.function,
         capacity: Number(localRoom.capacity || 0),
         operationalStatus: localRoom.operationalStatus
       };
       const same = serverRoom
         && serverRoom.name === payload.name
+        && campusOf(serverRoom) === payload.campus
         && String(serverRoom.function || '') === payload.function
         && Number(serverRoom.capacity || 0) === payload.capacity
         && serverRoom.operationalStatus === payload.operationalStatus;
@@ -1039,8 +1128,8 @@ function filteredRoomData() {
   const building = roomBuilding?.value || '';
   return roomData.filter((room) => {
     const roomStatusValue = normalizeRoomOperationalStatus(room.operationalStatus);
-    const text = `${room.name} ${room.function} ${room.capacity}`.toLowerCase();
-    return (!query || text.includes(query)) && (!status || roomStatusValue === status) && (!building || room.name.includes(building));
+    const text = `${room.name} ${room.function} ${room.capacity} ${campusOf(room)}`.toLowerCase();
+    return (!query || text.includes(query)) && (!status || roomStatusValue === status) && (!building || campusOf(room) === building);
   });
 }
 
@@ -1063,13 +1152,15 @@ function renderRoomRows() {
   if (!body) return;
   const canManage = canManageInventory();
   const filtered = filteredRoomData();
-  const pageCount = Math.max(1, Math.ceil(filtered.length / roomPageSize));
-  roomPage = Math.min(roomPage, pageCount);
-  const start = (roomPage - 1) * roomPageSize;
-  body.innerHTML = filtered.slice(start, start + roomPageSize).map((room, index) => {
+  roomPage = 1;
+  const start = 0;
+  body.innerHTML = ['Cơ sở 3', 'Cơ sở 4'].map((campusName) => {
+    const campusRooms = filtered.filter((room) => campusOf(room) === campusName);
+    if (!campusRooms.length) return '';
+    const rows = campusRooms.map((room, index) => {
     const status = normalizeRoomOperationalStatus(room.operationalStatus);
     const statusClass = status === 'Tốt' ? 'success' : status === 'Đang bảo trì' ? 'warning' : 'danger';
-    const campus = (room.name.match(/CS\d+/) || [''])[0];
+    const campus = campusOf(room);
     const isEditing = editingRoomId === room.id;
     const roomLabel = escapeHtml(room.name || `phòng ${start + index + 1}`);
     const editIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
@@ -1078,7 +1169,7 @@ function renderRoomRows() {
     const cancelIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
     return `<tr class="${isEditing ? 'room-row-editing' : ''}" data-room-id="${escapeHtml(room.id)}" data-status="${escapeHtml(status)}" data-building="${escapeHtml(campus)}">
       <td>${start + index + 1}</td>
-      <td>${isEditing ? `<input class="room-inline-input room-name-input" type="text" value="${escapeHtml(room.name)}" aria-label="Tên phòng ${start + index + 1}" placeholder="Nhập tên phòng" required />` : `<div class="room-name-cell"><span><a href="#">${escapeHtml(room.name || 'Phòng chưa đặt tên')}</a></span></div>`}</td>
+      <td>${isEditing ? `<input class="room-inline-input room-name-input" type="text" value="${escapeHtml(room.name)}" aria-label="Tên phòng ${start + index + 1}" placeholder="Nhập tên phòng" required />` : `<div class="room-name-cell"><span><a href="#">${escapeHtml(room.name || 'Phòng chưa đặt tên')}</a></span></div>`}${isEditing ? `<select class="room-campus-select room-inline-input" aria-label="Cơ sở ${roomLabel}">${window.KTHSCampuses.options(campusOf(room))}</select>` : `<small class="room-campus-label">${escapeHtml(campusOf(room))}</small>`}</td>
       <td>${isEditing ? `<input class="room-inline-input room-function-input" type="text" value="${escapeHtml(room.function)}" aria-label="Công năng ${roomLabel}" placeholder="Nhập công năng" />` : `<span class="room-display-field room-function-display" title="${escapeHtml(room.function)}">${escapeHtml(room.function)}</span>`}</td>
       <td>${isEditing ? `<div class="room-capacity-field"><input class="room-inline-input room-capacity-input" type="number" min="0" value="${escapeHtml(room.capacity)}" aria-label="Sức chứa ${roomLabel}" placeholder="0" /><span>học viên</span></div>` : `<div class="room-capacity-field"><span class="room-capacity-value">${escapeHtml(room.capacity)}</span><span>học viên</span></div>`}</td>
       <td>${isEditing
@@ -1091,16 +1182,20 @@ function renderRoomRows() {
         : `<button class="room-action-button room-edit-button" type="button" title="Chỉnh sửa phòng" aria-label="Chỉnh sửa ${roomLabel}">${editIcon}</button><button class="room-action-button room-delete-button" type="button" title="Xóa phòng" aria-label="Xóa ${roomLabel}">${deleteIcon}</button>`}</div></td>
     </tr>`;
   }).join('');
-  renderRoomPagination(pageCount);
+    return `<section class="panel room-table-panel room-campus-panel" data-campus="${campusName === 'Cơ sở 3' ? 'cs3' : 'cs4'}" aria-label="${escapeHtml(campusName)}"><h2 class="room-campus-heading">${escapeHtml(campusName)} <small>${campusRooms.length} phòng</small></h2><div class="table-scroll"><table class="rooms-table"><thead><tr><th>STT</th><th>Phòng thực hành</th><th>Công năng</th><th>Sức chứa</th><th>Tình trạng</th><th>Thao tác</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+  }).join('') || '<p class="panel campus-notice">Không có phòng phù hợp với bộ lọc.</p>';
+  renderRoomPagination(1);
+  window.KTHSCampuses.paintAll();
   updateRoomMetrics();
 }
 
 function populateRoomFilters() {
   if (!roomBuilding) return;
   const selected = roomBuilding.value;
-  roomBuilding.innerHTML = '<option value="">Cơ sở: Tất cả</option>' + [...new Set(roomData.map((room) => (room.name.match(/CS\d+/) || [''])[0]).filter(Boolean))]
+  roomBuilding.innerHTML = '<option value="">Cơ sở: Tất cả</option>' + [...new Set(roomData.map(campusOf))]
     .map((campus) => `<option value="${escapeHtml(campus)}">${escapeHtml(campus)}</option>`).join('');
   if ([...roomBuilding.options].some((option) => option.value === selected)) roomBuilding.value = selected;
+  window.KTHSCampuses.paintAll();
 }
 
 function filterRooms() { roomPage = 1; renderRoomRows(); }
@@ -1123,12 +1218,13 @@ document.getElementById('addRoom')?.addEventListener('click', () => {
     showToast('Bạn không có quyền thêm phòng');
     return;
   }
-  const newRoom = { id: `custom-${Date.now()}-${roomSequence++}`, name: '', function: '', capacity: '', operationalStatus: 'Tốt', statuses: [] };
+  const newRoom = { id: `custom-${Date.now()}-${roomSequence++}`, name: '', campus: roomBuilding?.value || 'Cơ sở 4', function: '', capacity: '', operationalStatus: 'Tốt', statuses: [] };
+  if(window.KTHS_ACTION_MODE)newRoom.campus=window.KTHSAccess.managerCampus()||newRoom.campus;
   roomData.push(newRoom);
   editingRoomId = newRoom.id;
   roomPage = Math.ceil(roomData.length / roomPageSize);
   renderRoomRows();
-  document.querySelector('#roomsTableBody tr:last-child .room-name-input')?.focus();
+  document.querySelector(`#roomsTableBody tr[data-room-id="${CSS.escape(newRoom.id)}"] .room-name-input`)?.focus();
 });
 
 document.getElementById('roomsTableBody')?.addEventListener('click', async (event) => {
@@ -1153,6 +1249,7 @@ document.getElementById('roomsTableBody')?.addEventListener('click', async (even
     const functionInput = row.querySelector('.room-function-input');
     const capacityInput = row.querySelector('.room-capacity-input');
     const statusInput = row.querySelector('.room-status-input');
+    const campusInput = row.querySelector('.room-campus-select');
     const name = nameInput?.value.trim() || '';
     const nextStatus = normalizeRoomOperationalStatus(statusInput?.value);
     if (!name) {
@@ -1166,16 +1263,18 @@ document.getElementById('roomsTableBody')?.addEventListener('click', async (even
       return;
     }
     room.name = name;
-    room.function = functionInput?.value.trim() || '';
+    room.campus = campusInput?.value || campusOf(room);
+    room.function = normalizeRoomFunction(functionInput?.value);
     room.capacity = capacityInput?.value || '';
     room.operationalStatus = nextStatus;
     editingRoomId = null;
     if (serverRoomsReady) {
       try {
-        await window.KTHSWorkflow?.command(room.id.startsWith('custom-') ? 'create_room' : 'update_room', {
+        await window.KTHSWorkflow?.command(liveWorkflowState.rooms?.some(item=>item.id===room.id) ? 'update_room' : 'create_room', {
           payload: {
             roomId: room.id,
             name: room.name,
+            campus: campusOf(room),
             function: room.function,
             capacity: Number(room.capacity || 0),
             operationalStatus: room.operationalStatus
@@ -1183,6 +1282,7 @@ document.getElementById('roomsTableBody')?.addEventListener('click', async (even
           success: `Đã cập nhật ${room.name}`
         });
       } catch {
+        if(window.KTHS_ACTION_MODE)syncRoomData(window.KTHSWorkflow?.getState());
         editingRoomId = room.id;
         renderRoomRows();
       }
@@ -1218,6 +1318,7 @@ document.getElementById('roomsTableBody')?.addEventListener('click', async (even
         success: `Đã xóa ${room.name || 'phòng'} khỏi danh sách`
       });
     } catch {
+      if(window.KTHS_ACTION_MODE)syncRoomData(window.KTHSWorkflow?.getState());
       renderRoomRows();
     }
     return;
@@ -1272,6 +1373,7 @@ function normalizeEquipmentRecord(asset) {
     name: String(asset?.name || '').trim(),
     model: String(asset?.model || '').trim(),
     room: String(asset?.room || '').trim(),
+    campus: campusOf(asset),
     qty: Math.max(0, Number(asset?.qty ?? asset?.quantity ?? 0)),
     status: String(asset?.status || 'Tốt').trim() || 'Tốt',
     note: String(asset?.note || '').trim(),
@@ -1294,6 +1396,7 @@ function syncEquipmentInventory(state) {
     name: asset.name,
     model: asset.model,
     room: asset.room,
+    campus: equipmentCampusOf(asset),
     qty: asset.qty,
     status: asset.status,
     note: asset.note,
@@ -1355,6 +1458,7 @@ function refreshOperationalMetrics() {
   let overdue = 0;
   let available = 0;
   let maintenance = 0;
+  let unverified = 0;
   let broken = 0;
   const borrowedByAsset = {};
 
@@ -1374,7 +1478,8 @@ function refreshOperationalMetrics() {
     overdue += overdueQuantity;
     if (isMaintenance) maintenance += remaining;
     else if (isBroken) broken += remaining;
-    else available += remaining;
+    else if (asset.status === 'Chờ xác nhận') unverified += remaining;
+    else if (asset.status === 'Tốt') available += remaining;
   });
 
   const roomNames = new Set(roomData.map((room) => room.name));
@@ -1387,11 +1492,11 @@ function refreshOperationalMetrics() {
   const capacity = roomData.reduce((sum, room) => sum + Math.max(0, Number(room.capacity || 0)), 0);
   const returnedForms = loans.filter((loan) => loan.status === 'returned').length;
   const processingForms = loans.filter((loan) => !['returned', 'rejected'].includes(loan.status)).length;
-  const operational = Math.max(0, total - broken - maintenance);
+  const operational = Math.max(0, total - broken - maintenance - unverified);
 
   const metrics = {
     version: Number(liveWorkflowState.version || 0),
-    total, borrowed, overdue, available, maintenance, broken, operational,
+    total, borrowed, overdue, available, maintenance, broken, unverified, operational,
     borrowedByAsset,
     totalForms: loans.length,
     returnedForms,
@@ -1404,11 +1509,7 @@ function refreshOperationalMetrics() {
     capacity
   };
 
-  setMetricValue('overviewRoomTotal', metrics.roomTotal);
-  setMetricValue('overviewEquipmentTotal', total);
-  setMetricValue('overviewBorrowed', borrowed);
-  setMetricValue('overviewOverdue', overdue);
-  setMetricValue('overviewAvailable', available);
+  updateOverviewCampusMetrics();
   setMetricValue('roomMetricTotal', metrics.roomTotal);
   setMetricValue('roomMetricInUse', roomsInUse);
   setMetricValue('roomMetricMaintenance', roomsMaintenance);
@@ -1471,6 +1572,7 @@ function saveEquipmentData() {
       name: asset.name,
       model: asset.model,
       room: asset.room,
+      campus: equipmentCampusOf(asset),
       status: asset.status,
       qty: asset.qty,
       note: asset.note || '',
@@ -1505,6 +1607,7 @@ function populateEquipmentFilters() {
 
 function equipmentStatusClass(status) {
   if (status === 'Tốt') return 'success';
+  if (status === 'Chờ xác nhận') return 'warning';
   if (status === 'Bảo trì' || status === 'Sửa chữa') return 'warning';
   if (status === 'Hư hỏng' || status === 'Thanh lý') return 'danger';
   return 'neutral';
@@ -1526,7 +1629,7 @@ function renderEquipmentRows(items) {
     return `<tr data-equipment-id="${escapeHtml(asset.id)}" data-category="${escapeHtml(asset.category)}" data-room="${escapeHtml(asset.room)}" data-status="${escapeHtml(asset.status)}">
       <td><div class="equipment-name"><span>${escapeHtml(asset.name)}</span><small class="equipment-category-label">${escapeHtml(asset.category)}</small></div></td>
       <td class="equipment-model">${escapeHtml(asset.model)}</td>
-      <td>${escapeHtml(asset.room)}</td>
+      <td>${escapeHtml(asset.room)}<small class="room-campus-label">${escapeHtml(equipmentCampusOf(asset))}</small></td>
       <td class="equipment-number">${total}</td>
       <td class="equipment-number">${borrowed}</td>
       <td class="equipment-number equipment-remaining">${remaining}</td>
@@ -1539,11 +1642,13 @@ function renderEquipmentRows(items) {
 function filterEquipment() {
   const query = (equipmentSearch?.value || '').toLowerCase().trim();
   const category = equipmentCategory?.value || '';
+  const campus = document.getElementById('equipmentCampus')?.value || '';
   const room = equipmentRoom?.value || '';
   const status = equipmentStatus?.value?.startsWith('Tình trạng:') ? '' : (equipmentStatus?.value || '');
   const filtered = equipmentData.map((asset, _index) => ({ ...asset, _index })).filter((asset) =>
     (!query || `${asset.name} ${asset.model} ${asset.id} ${asset.room} ${asset.note} ${asset.category}`.toLowerCase().includes(query))
       && (!category || asset.category === category)
+      && (!campus || equipmentCampusOf(asset) === campus)
       && (!room || asset.room === room)
       && (!status || asset.status === status));
   renderEquipmentRows(filtered);
@@ -1571,6 +1676,8 @@ window.addEventListener('kths:authchange', () => {
 });
 
 document.getElementById('refreshEquipment')?.addEventListener('click', () => {
+  const campusSelect = document.getElementById('equipmentCampus');
+  if (campusSelect) campusSelect.value = '';
   if (equipmentSearch) equipmentSearch.value = '';
   if (equipmentCategory) equipmentCategory.selectedIndex = 0;
   if (equipmentRoom) equipmentRoom.selectedIndex = 0;
@@ -1607,11 +1714,11 @@ function setEquipmentDialogMode(mode) {
   if (equipmentIdField) equipmentIdField.hidden = isCreate;
   if (equipmentNoteField) equipmentNoteField.hidden = isCreate;
   if (equipmentSubmitButton) equipmentSubmitButton.textContent = isCreate ? 'Thêm phương tiện' : 'Lưu thay đổi';
-  if (equipmentImportOpen) equipmentImportOpen.hidden = !isCreate;
+  if (equipmentImportOpen) equipmentImportOpen.hidden = !isCreate || (window.KTHS_ACTION_MODE && window.KTHS_DEPLOY_MODE!=='netlify');
   if (equipmentEditName) equipmentEditName.readOnly = false;
 }
 
-const equipmentImportStatuses = ['Tốt', 'Hư hỏng', 'Bảo trì', 'Sửa chữa', 'Thanh lý'];
+const equipmentImportStatuses = ['Tốt', 'Hư hỏng', 'Bảo trì', 'Sửa chữa', 'Thanh lý', 'Chờ xác nhận'];
 const equipmentImportFingerprint = (row) => [row.name, row.model, row.room]
   .map((value) => String(value || '').trim().toLocaleLowerCase('vi')).join('\u0000');
 
@@ -1682,7 +1789,9 @@ equipmentImportFile?.addEventListener('change', async () => {
   if (equipmentImportOpen) equipmentImportOpen.disabled = true;
   try {
     if (!canManageInventory()) throw new Error('Chỉ cán bộ quản lý được nhập danh sách phương tiện');
-    const authHeaders = await window.KTHSAuth?.getAuthHeaders?.() || {};
+    const importGrant=await window.KTHSAccess?.ensure({kind:'manager',campus:window.KTHSAccess.managerCampus()});
+    if(window.KTHS_ACTION_MODE&&!importGrant)throw new Error('Đã hủy xác thực.');
+    const authHeaders = window.KTHS_ACTION_MODE ? window.KTHSAccess.getAuthHeaders() : await window.KTHSAuth?.getAuthHeaders?.() || {};
     const response = await fetch('/api/equipment-import-preview', {
       method: 'POST',
       headers: { ...authHeaders, 'Content-Type': file.type || 'application/octet-stream', 'X-File-Name': encodeURIComponent(file.name) },
@@ -1724,10 +1833,11 @@ equipmentImportSave?.addEventListener('click', async () => {
 
 function populateEquipmentDialogRooms(selectedRoom = '') {
   if (!equipmentEditRoom) return;
-  const rooms = [...new Set(roomData.map((room) => room.name).filter(Boolean))];
+  const managerCampus=window.KTHS_ACTION_MODE?window.KTHSAccess.managerCampus():null;
+  const rooms = [...new Set(roomData.filter(room=>!managerCampus||campusOf(room)===managerCampus).map((room) => room.name).filter(Boolean))];
   if (selectedRoom && !rooms.includes(selectedRoom)) rooms.push(selectedRoom);
   equipmentEditRoom.innerHTML = '<option value="">Chọn phòng</option>'
-    + rooms.map((room) => `<option value="${escapeHtml(room)}">${escapeHtml(room)}</option>`).join('');
+    + rooms.map((room) => `<option value="${escapeHtml(room)}">${escapeHtml(campusOf(roomData.find((item) => item.name === room) || { name: room }))} · ${escapeHtml(room)}</option>`).join('');
   equipmentEditRoom.value = rooms.includes(selectedRoom) ? selectedRoom : '';
 }
 
@@ -1866,6 +1976,7 @@ equipmentEditForm?.addEventListener('submit', async (event) => {
     name,
     model,
     room,
+    campus: campusOf(roomData.find((item) => item.name === room) || { name: room }),
     qty: nextQuantity,
     status,
     category,
@@ -1898,6 +2009,7 @@ equipmentEditForm?.addEventListener('submit', async (event) => {
     asset.name = name;
     asset.model = model;
     asset.room = room;
+    asset.campus = payload.campus;
     asset.status = status;
     asset.category = category;
     asset.qty = nextQuantity;
@@ -2033,7 +2145,7 @@ borrowEquipmentOptions?.addEventListener('change', (event) => {
   const checkbox = event.target.closest('.borrow-equipment-checkbox');
   if (checkbox) {
     const asset = currentEquipmentCatalog().find((item) => item.id === checkbox.value);
-    if (checkbox.checked) borrowEquipmentSelection.set(checkbox.value, { quantity: '1', name: asset?.name || '', category: asset?.category || borrowEquipmentPickerCategory });
+    if (checkbox.checked) borrowEquipmentSelection.set(checkbox.value, { quantity: window.KTHS_ACTION_MODE ? '' : '1', name: asset?.name || '', category: asset?.category || borrowEquipmentPickerCategory });
     else borrowEquipmentSelection.delete(checkbox.value);
     renderBorrowEquipmentOptions();
     const nextCheckbox = borrowEquipmentOptions.querySelector(`.borrow-equipment-checkbox[value="${CSS.escape(checkbox.value)}"]`);

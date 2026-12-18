@@ -40,6 +40,7 @@
   let workflowOrigin = null;
 
   async function authenticatedHeaders(extra = {}) {
+    if(window.KTHS_ACTION_MODE)return {...window.KTHSAccess.getAuthHeaders(),...extra};
     const authHeaders = await window.KTHSAuth?.getAuthHeaders?.() || {};
     return { ...extra, ...authHeaders };
   }
@@ -91,6 +92,7 @@
   }
 
   function role() {
+    if(window.KTHS_ACTION_MODE)return 'manager';
     const actor = user(actorKey);
     if (actorKey === 'huan' && actor.role === 'manager') return 'manager';
     if (['thuong', 'cong'].includes(actorKey) && actor.role === 'approver') return 'approver';
@@ -118,6 +120,7 @@
   }
 
   function isExternalActor(key = actorKey) {
+    if(window.KTHS_ACTION_MODE)return true;
     return key === 'external';
   }
 
@@ -359,7 +362,9 @@
     const details = `<button class="more-action workflow-detail" type="button" data-workflow-action="details" data-loan-id="${escapeHtml(id)}" title="Xem thông tin phiếu" aria-label="Xem thông tin phiếu">⋮</button>`;
     let primary = '';
 
-    if (currentRole === 'manager' && status === 'pending_manager') {
+    if(window.KTHS_ACTION_MODE && status==='pending_leader'){
+      primary=actionButton('leader-opinion',id,'✓','Cho ý kiến')+actionButton('request-opinion',id,'↗','Gửi lại xin ý kiến');
+    } else if (currentRole === 'manager' && status === 'pending_manager') {
       primary = actionButton('approve', id, '✓', 'Duyệt cho mượn');
     } else if (currentRole === 'manager' && status === 'leader_opinion_returned') {
       primary = actionButton('manager-decision', id, '✓', 'Quyết định cuối');
@@ -369,7 +374,7 @@
       primary = actionButton('return-confirm', id, '✓', 'Xác nhận đã trả');
     } else if (currentRole === 'approver' && status === 'pending_leader' && assignedLeader(loan) === actorKey) {
       primary = actionButton('leader-opinion', id, '✓', 'Cho ý kiến');
-    } else if (status === 'borrowing' && borrowerKey(loan) === actorKey) {
+    } else if (status === 'borrowing' && (window.KTHS_ACTION_MODE || borrowerKey(loan) === actorKey)) {
       primary = actionButton('return-request', id, '↩', 'Trả phương tiện');
     }
 
@@ -486,6 +491,7 @@
   }
 
   function reconcileOpenWorkflowView() {
+    if(window.KTHS_ACTION_MODE)return;
     if (!selectedLoanId) return;
     const currentView = views.find((view) => !view.classList.contains('view-hidden'))?.id;
     if (!['approvalView', 'handoffView', 'returnView'].includes(currentView)) return;
@@ -629,6 +635,8 @@
   }
 
   async function sendCommand(type, { loan = null, payload = {}, success = '' } = {}) {
+    let actionHeaders={};
+    if(window.KTHS_ACTION_MODE)actionHeaders=await window.KTHSAccess.prepareCommand(type,{loan,payload});
     if (window.KTHSIsAuthenticated && window.KTHSIsAuthenticated() !== true) {
       window.KTHSRequireAuthentication?.();
       const error = new Error('AUTH_REQUIRED');
@@ -659,7 +667,7 @@
       if (loan) body.loanId = loanId(loan);
       const response = await fetch(API_COMMANDS, {
         method: 'POST',
-        headers: await authenticatedHeaders({ 'Content-Type': 'application/json', Accept: 'application/json' }),
+        headers: await authenticatedHeaders({ 'Content-Type': 'application/json', Accept: 'application/json',...actionHeaders }),
         body: JSON.stringify(body)
       });
       serverResponded = true;
@@ -696,9 +704,9 @@
     eventSource?.close();
     realtimeUnsubscribe?.();
     realtimeUnsubscribe = null;
-    if (NETLIFY_POLLING && window.KTHSAuth) {
+    if (NETLIFY_POLLING) {
       eventSource = null;
-      if (!window.KTHSAuth.isAuthenticated()) {
+      if (!window.KTHSAuth?.isAuthenticated?.()) {
         // Netlify's polling endpoint is readable without a password. The
         // regular refresh timer keeps public data current until a user signs
         // in, at which point Supabase Realtime is enabled.
@@ -765,6 +773,7 @@
   function notificationAction(loan) {
     const currentRole = role();
     const status = loanStatus(loan);
+    if(window.KTHS_ACTION_MODE && status==='pending_leader')return 'leader-opinion';
     if (currentRole === 'manager' && status === 'pending_manager') return 'approve';
     if (currentRole === 'manager' && status === 'leader_opinion_returned') return 'manager-decision';
     if (currentRole === 'manager' && status === 'approved') return 'handoff';
@@ -888,12 +897,20 @@
     return state.loans.filter((loan) => {
       const status = loanStatus(loan);
       return (currentRole === 'manager' && ['pending_manager', 'leader_opinion_returned', 'approved', 'return_pending'].includes(status))
+        || (window.KTHS_ACTION_MODE && status==='pending_leader')
         || (currentRole === 'approver' && status === 'pending_leader' && assignedLeader(loan) === actorKey)
         || (status === 'borrowing' && borrowerKey(loan) === actorKey);
     });
   }
 
   function resetBorrowFormDates() {
+    if(window.KTHS_ACTION_MODE){
+      const account=document.getElementById('borrowerAccountField');if(account)account.hidden=true;
+      const fields=document.getElementById('externalBorrowerFields');if(fields)fields.hidden=false;
+      const borrower=document.getElementById('borrowerName');if(borrower){borrower.disabled=true;borrower.required=false;}
+      for(const id of ['externalOrganization','externalBorrowerName','borrowNote','borrowEquipmentCampus']){const input=document.getElementById(id);if(input)input.required=true;}
+      return;
+    }
     const today = localIsoDate();
     const borrowDate = document.getElementById('borrowDate');
     const expectedDate = document.getElementById('expectedReturnDate');
@@ -930,7 +947,8 @@
       note: String(item.note || '').trim()
     })).filter((item) => item.assetId);
     return {
-      borrowerId: actorKey,
+      borrowerId: window.KTHS_ACTION_MODE ? 'external' : actorKey,
+      campus:document.getElementById('borrowEquipmentCampus')?.value||'',
       externalOrganization: isExternalActor() ? (document.getElementById('externalOrganization')?.value.trim() || '') : '',
       externalBorrowerName: isExternalActor() ? (document.getElementById('externalBorrowerName')?.value.trim() || '') : '',
       room: document.getElementById('borrowRoom')?.value || '',
@@ -945,6 +963,10 @@
   async function submitBorrow() {
     if (!window.KTHSRequireAuthentication?.()) return;
     const payload = collectBorrowPayload();
+    if(window.KTHS_ACTION_MODE){
+      if(!borrowForm.reportValidity())return;
+      if(!payload.externalBorrowerName||!payload.externalOrganization||!payload.note||!payload.campus)return notify('Vui lòng nhập đầy đủ người mượn, đơn vị, ghi chú và cơ sở.');
+    }
     if (!payload.room || !payload.purpose || !payload.borrowDate || !payload.expectedReturnDate) {
       return notify('Vui lòng nhập đầy đủ phòng, mục đích và thời gian mượn');
     }
@@ -975,7 +997,11 @@
     showNextWorkflowStep(filterForLoan(result.loan, 'approval'));
   }
 
-  function leaderOptions(selected = '') {
+  function leaderOptions(selected = '',loan=null) {
+    if(window.KTHS_ACTION_MODE && loan){
+      const approver=window.KTHSAccess.approverFor(window.KTHSAccess.loanCampus(loan));
+      return approver?`<option value="${escapeHtml(approver.id)}" selected>${escapeHtml(approver.name)}</option>`:'';
+    }
     return Object.entries(staffMap())
       .filter(([key, entry]) => ['thuong', 'cong'].includes(key) && entry.role === 'approver')
       .map(([key, entry]) => `<option value="${escapeHtml(key)}"${key === selected ? ' selected' : ''}>${escapeHtml(entry.name)}</option>`)
@@ -1038,7 +1064,7 @@
     const banner = ensureApprovalBanner();
     labels.forEach((label) => { label.hidden = false; });
     radios.forEach((radio) => { radio.checked = false; });
-    if (leaderSelect) leaderSelect.innerHTML = leaderOptions(assignedLeader(loan));
+    if (leaderSelect) leaderSelect.innerHTML = leaderOptions(assignedLeader(loan),loan);
 
     if (mode === 'leader') {
       if (title) title.textContent = 'Ý kiến lãnh đạo';
@@ -1058,6 +1084,12 @@
     labels[0]?.querySelector('span')?.replaceChildren(document.createTextNode('Đồng ý'));
     labels[1]?.querySelector('span')?.replaceChildren(document.createTextNode('Không đồng ý'));
     labels[2]?.querySelector('span')?.replaceChildren(document.createTextNode('Xin ý kiến lãnh đạo'));
+    if(window.KTHS_ACTION_MODE && mode==='manager-review' && loan.status==='pending_leader'){
+      if(labels[0])labels[0].hidden=true;
+      if(labels[1])labels[1].hidden=true;
+      if(radios[2])radios[2].checked=true;
+      if(submit)submit.textContent='Gửi lại xin ý kiến';
+    }
 
     if (mode === 'manager-final') {
       if (labels[2]) labels[2].hidden = true;
@@ -1068,7 +1100,7 @@
       syncLeaderField();
       banner.hidden = false;
       const opinionNote = opinion?.details?.note || opinion?.payload?.note || opinion?.note || '';
-      banner.innerHTML = `<strong>Ý kiến của ${escapeHtml(user(assignedLeader(loan)).name)}</strong><span>${decision === 'approve' ? 'Đồng ý cho mượn' : 'Không đồng ý'}${opinionNote ? `: ${escapeHtml(opinionNote)}` : ''}</span>`;
+      banner.innerHTML = `<strong>Ý kiến của ${escapeHtml(opinion?.actorName||user(assignedLeader(loan)).name)}</strong><span>${decision === 'approve' ? 'Đồng ý cho mượn' : 'Không đồng ý'}${opinionNote ? `: ${escapeHtml(opinionNote)}` : ''}</span>`;
     } else {
       syncLeaderField();
       banner.hidden = true;
@@ -1277,11 +1309,19 @@
     button.classList.add('is-uploading');
     button.setAttribute('aria-busy', 'true');
     try {
+      let photoHeaders={};
+      if(window.KTHS_ACTION_MODE){
+        const loan=currentLoan();
+        if(!loan)throw new Error('Không tìm thấy phiếu để gắn ảnh.');
+        const returning=!document.getElementById('returnView')?.classList.contains('view-hidden') && returnMode==='request';
+        photoHeaders=await window.KTHSAccess.prepareCommand(returning?'request_return':'confirm_handoff',{loan});
+      }
       const response = await fetch(API_UPLOADS, {
         method: 'POST',
         headers: await authenticatedHeaders({
           'Content-Type': file.type,
-          'X-File-Name': encodeURIComponent(file.name)
+          'X-File-Name': encodeURIComponent(file.name),
+          ...photoHeaders
         }),
         body: file
       });
@@ -1595,7 +1635,7 @@
       const decision = eventDecision(event);
       const note = event.details?.note || event.payload?.note || event.note || '';
       const generalNote = event.details?.generalNote || event.payload?.generalNote || '';
-      return `<li><span class="workflow-audit-dot"></span><div><strong>${escapeHtml(eventLabels[type] || type)}</strong><small>${escapeHtml(user(eventActor(event)).name)} · ${escapeHtml(formatTimestamp(event.timestamp || event.createdAt || event.at))}</small>${decision ? `<p>Ý kiến: <b>${decision === 'approve' ? 'Đồng ý' : 'Không đồng ý'}</b></p>` : ''}${note ? `<p>${escapeHtml(note)}</p>` : ''}${generalNote ? `<p>Ghi chú: ${escapeHtml(generalNote)}</p>` : ''}</div></li>`;
+      return `<li><span class="workflow-audit-dot"></span><div><strong>${escapeHtml(eventLabels[type] || type)}</strong><small>${escapeHtml(event.actorName||user(eventActor(event)).name)} · ${escapeHtml(formatTimestamp(event.timestamp || event.createdAt || event.at))}</small>${decision ? `<p>Ý kiến: <b>${decision === 'approve' ? 'Đồng ý' : 'Không đồng ý'}</b></p>` : ''}${note ? `<p>${escapeHtml(note)}</p>` : ''}${generalNote ? `<p>Ghi chú: ${escapeHtml(generalNote)}</p>` : ''}</div></li>`;
     }).join('') : '<li class="workflow-empty-audit">Chưa có sự kiện được ghi nhận.</li>';
     if (loan) dialog.dataset.loanId = loanId(loan);
     else delete dialog.dataset.loanId;
@@ -1628,7 +1668,7 @@
     return dialog;
   }
 
-  function handleAction(button) {
+  async function handleAction(button) {
     const action = button.dataset.workflowAction;
     if (action === 'back') return goBackWorkflow();
     const loan = state.loans.find((item) => loanId(item) === button.dataset.loanId);
@@ -1641,6 +1681,10 @@
     }
     if (action === 'view-photo') return openFlowPhotoViewer(button);
     if (action === 'close-photo-viewer') return button.closest('dialog')?.close();
+    if(window.KTHS_ACTION_MODE && loan && ['approve','request-opinion','leader-opinion','manager-decision','handoff','return-confirm','return-request'].includes(action)){
+      const spec=action==='return-request'?{kind:'borrower',purpose:'request_return',loanId:loan.id}:action==='leader-opinion'?{kind:'approver',campus:window.KTHSAccess.loanCampus(loan),loanId:loan.id}:{kind:'manager',campus:window.KTHSAccess.loanCampus(loan)};
+      if(!await window.KTHSAccess.ensure(spec,{force:true}))return;
+    }
     if (!window.KTHSRequireAuthentication?.()) return;
     if (connectionKind !== 'online') return notify('Chưa kết nối máy chủ. Thao tác đang tạm khóa');
     if (action === 'photo') return chooseFlowPhoto(button);
@@ -1648,13 +1692,15 @@
     const currentRole = role();
     const status = loanStatus(loan);
     const authorized = (action === 'approve' && currentRole === 'manager' && status === 'pending_manager')
+      || (window.KTHS_ACTION_MODE && action==='request-opinion' && status==='pending_leader')
       || (action === 'manager-decision' && currentRole === 'manager' && status === 'leader_opinion_returned')
-      || (action === 'leader-opinion' && currentRole === 'approver' && status === 'pending_leader' && assignedLeader(loan) === actorKey)
+      || (action === 'leader-opinion' && status === 'pending_leader' && (window.KTHS_ACTION_MODE || (currentRole === 'approver' && assignedLeader(loan) === actorKey)))
       || (action === 'handoff' && currentRole === 'manager' && status === 'approved')
-      || (action === 'return-request' && status === 'borrowing' && borrowerKey(loan) === actorKey)
+      || (action === 'return-request' && status === 'borrowing' && (window.KTHS_ACTION_MODE || borrowerKey(loan) === actorKey))
       || (action === 'return-confirm' && currentRole === 'manager' && status === 'return_pending');
     if (!authorized) return notify('Bạn không có quyền thực hiện thao tác này hoặc phiếu đã chuyển sang bước khác');
     if (action === 'approve') return openApproval(loan, 'manager-review');
+    if (action === 'request-opinion') return openApproval(loan, 'manager-review');
     if (action === 'manager-decision') return openApproval(loan, 'manager-final');
     if (action === 'leader-opinion') return openApproval(loan, 'leader');
     if (action === 'handoff') return openHandoff(loan);
@@ -1696,7 +1742,7 @@
       }
     }, true);
 
-    document.addEventListener('click', (event) => {
+    document.addEventListener('click', async (event) => {
       const cancelControl = event.target.closest('#cancelBorrow, #cancelApproval, #cancelReturn');
       if (cancelControl) {
         event.preventDefault();
@@ -1709,7 +1755,7 @@
       if (workflowButton) {
         event.preventDefault();
         event.stopImmediatePropagation();
-        handleAction(workflowButton);
+        handleAction(workflowButton).catch(error=>notify(error.message));
         return;
       }
 
@@ -1737,6 +1783,10 @@
       if (event.target.closest('#createBorrow')) {
         event.preventDefault();
         event.stopImmediatePropagation();
+        if(window.KTHS_ACTION_MODE){
+          if(!await window.KTHSAccess.ensure({kind:'borrower',purpose:'submit'},{force:true}))return;
+          window.KTHSAccess.resetBorrowForm();
+        }
         if (!window.KTHSRequireAuthentication?.()) return;
         rememberWorkflowOrigin();
         window.KTHSResetBorrowEquipmentSelection?.();
@@ -1784,6 +1834,7 @@
   function updateRoleHint() {
     const hint = document.getElementById('workflowRoleHint');
     if (!hint) return;
+    if(window.KTHS_ACTION_MODE){hint.textContent='Quản lý theo cơ sở · xin ý kiến Đỗ Trung Tiến (CS3) / Lê Văn Công (CS4)';return;}
     const labels = {
       teacher: 'Xem toàn bộ · chỉ mượn - trả phiếu của mình',
       manager: 'Xem toàn bộ · quản lý duyệt và quản trị',
