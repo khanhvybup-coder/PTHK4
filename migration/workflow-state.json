@@ -1,8 +1,8 @@
 {
   "schemaVersion": 3,
-  "version": 101,
+  "version": 102,
   "nextSequence": 57,
-  "updatedAt": "2026-08-16T12:54:32.700Z",
+  "updatedAt": "2026-12-18T01:13:51.001Z",
   "staff": {
     "teacher": {
       "name": "Giáo viên đăng ký",
@@ -49,12 +49,13 @@
     {
       "id": "source-0",
       "name": "Phòng 1 - CS155",
-      "function": "Trung tâm KTPCTP",
+      "function": "Phòng thực hành kỹ thuật phòng, chống tội phạm",
       "capacity": 10,
       "operationalStatus": "Tốt",
       "custom": false,
       "createdAt": null,
-      "updatedAt": null
+      "updatedAt": null,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "source-1",
@@ -64,17 +65,19 @@
       "operationalStatus": "Tốt",
       "custom": false,
       "createdAt": null,
-      "updatedAt": null
+      "updatedAt": null,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "source-2",
       "name": "Phòng 3 - CS155",
-      "function": "Thực hành giám định KTHS",
+      "function": "Phòng thực hành giám định kỹ thuật hình sự",
       "capacity": 20,
       "operationalStatus": "Tốt",
       "custom": false,
       "createdAt": null,
-      "updatedAt": null
+      "updatedAt": null,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "source-3",
@@ -84,17 +87,46 @@
       "operationalStatus": "Tốt",
       "custom": false,
       "createdAt": null,
-      "updatedAt": null
+      "updatedAt": null,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "source-4",
       "name": "Phòng 2 - CS200",
-      "function": "Thực hành KNHT",
+      "function": "Thực hành khám nghiệm hiện trường",
       "capacity": 10,
       "operationalStatus": "Tốt",
       "custom": false,
       "createdAt": null,
-      "updatedAt": null
+      "updatedAt": null,
+      "campus": "Cơ sở 4"
+    },
+    {
+      "id": "cs3-room-1",
+      "name": "Phòng 1 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "function": "Thực hành khám nghiệm hiện trường",
+      "capacity": 30,
+      "operationalStatus": "Tốt",
+      "custom": false
+    },
+    {
+      "id": "cs3-room-2",
+      "name": "Phòng 2 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "function": "Phòng thực hành giám định kỹ thuật hình sự",
+      "capacity": 30,
+      "operationalStatus": "Tốt",
+      "custom": false
+    },
+    {
+      "id": "cs3-room-3",
+      "name": "Phòng 3 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "function": "Thực hành kỹ thuật phòng, chống tội phạm",
+      "capacity": 30,
+      "operationalStatus": "Tốt",
+      "custom": false
     }
   ],
   "loans": [
@@ -3756,7 +3788,8 @@
       "qty": 3,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-002",
@@ -3766,7 +3799,8 @@
       "qty": 3,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-003",
@@ -3776,7 +3810,8 @@
       "qty": 2,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-004",
@@ -3786,7 +3821,8 @@
       "qty": 2,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-005",
@@ -3796,7 +3832,8 @@
       "qty": 20,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-006",
@@ -3806,7 +3843,8 @@
       "qty": 3,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-007",
@@ -3816,7 +3854,8 @@
       "qty": 3,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-008",
@@ -3826,7 +3865,8 @@
       "qty": 5,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-009",
@@ -3836,7 +3876,8 @@
       "qty": 5,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-010",
@@ -3846,7 +3887,8 @@
       "qty": 2,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-011",
@@ -3856,7 +3898,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-012",
@@ -3866,7 +3909,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-013",
@@ -3876,7 +3920,8 @@
       "qty": 3,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-014",
@@ -3886,7 +3931,8 @@
       "qty": 2,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-015",
@@ -3896,7 +3942,8 @@
       "qty": 20,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-016",
@@ -3906,7 +3953,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-017",
@@ -3916,7 +3964,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-018",
@@ -3926,7 +3975,8 @@
       "qty": 5,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-019",
@@ -3936,7 +3986,8 @@
       "qty": 5,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-020",
@@ -3946,7 +3997,8 @@
       "qty": 5,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-021",
@@ -3956,7 +4008,8 @@
       "qty": 5,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-022",
@@ -3966,7 +4019,8 @@
       "qty": 5,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-023",
@@ -3976,7 +4030,8 @@
       "qty": 5,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-024",
@@ -3986,7 +4041,8 @@
       "qty": 5,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-025",
@@ -3996,7 +4052,8 @@
       "qty": 5,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-026",
@@ -4006,7 +4063,8 @@
       "qty": 5,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-027",
@@ -4016,7 +4074,8 @@
       "qty": 5,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-028",
@@ -4026,7 +4085,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-029",
@@ -4036,7 +4096,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-030",
@@ -4046,7 +4107,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-031",
@@ -4056,7 +4118,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-STT-032",
@@ -4066,7 +4129,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-010",
@@ -4076,7 +4140,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-018",
@@ -4086,7 +4151,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-019",
@@ -4096,7 +4162,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-020",
@@ -4106,7 +4173,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-021",
@@ -4116,7 +4184,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-022",
@@ -4126,7 +4195,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-023",
@@ -4136,7 +4206,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-024",
@@ -4146,7 +4217,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-029",
@@ -4156,7 +4228,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-030",
@@ -4166,7 +4239,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-042",
@@ -4176,7 +4250,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-043",
@@ -4186,7 +4261,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-044",
@@ -4196,7 +4272,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-045",
@@ -4206,7 +4283,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-046",
@@ -4216,7 +4294,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-047",
@@ -4226,7 +4305,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-048",
@@ -4236,7 +4316,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-049",
@@ -4246,7 +4327,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-050",
@@ -4256,7 +4338,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-051",
@@ -4266,7 +4349,8 @@
       "qty": 7,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-052",
@@ -4276,7 +4360,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-053",
@@ -4286,7 +4371,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-059",
@@ -4296,7 +4382,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-060",
@@ -4306,7 +4393,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-062",
@@ -4316,7 +4404,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-063",
@@ -4326,7 +4415,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-064",
@@ -4336,7 +4426,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-065",
@@ -4346,7 +4437,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-066",
@@ -4356,7 +4448,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-073",
@@ -4366,7 +4459,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-074",
@@ -4376,7 +4470,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-075",
@@ -4386,7 +4481,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "Ống kính to màu đen, trọng lượng khoảng 1kg",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-083",
@@ -4396,7 +4492,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-084",
@@ -4406,7 +4503,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "Vật tư tiêu hao",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-085",
@@ -4416,7 +4514,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "Vật tư tiêu hao",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-086",
@@ -4426,7 +4525,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "Vật tư tiêu hao",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-087",
@@ -4436,7 +4536,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "Vật tư tiêu hao",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-088",
@@ -4446,7 +4547,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-103",
@@ -4456,7 +4558,8 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
     },
     {
       "id": "A-TT-104",
@@ -4466,7 +4569,104 @@
       "qty": 1,
       "status": "Tốt",
       "note": "",
-      "custom": false
+      "custom": false,
+      "campus": "Cơ sở 4"
+    },
+    {
+      "id": "CS3-2026-001",
+      "name": "Đèn KNHT",
+      "model": "NightSearcher - Xuất xứ: Trung Quốc",
+      "room": "Phòng 1 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "qty": 2,
+      "status": "Chờ xác nhận",
+      "category": "Khám nghiệm hiện trường",
+      "custom": false,
+      "note": "Nguồn: Thông kê phương tiện thực hành Khoa KTHS cơ sở chính 2026.xlsx; Sheet1 dòng 8\nĐánh giá gốc: Khá\nChưa được xác nhận trạng thái trong app; chưa cho mượn.\nSerial: JK345663\nNguồn hình thành: Học viện; năm trang bị: 2022\nĐơn vị tính: Bộ; loại tài sản: Chuyên dùng\nCán bộ quản lý theo Excel: Bùi Văn Hoàn\nTổ Khám nghiệm hiện trường quản lý"
+    },
+    {
+      "id": "CS3-2026-002",
+      "name": "Máy chiếu vật thể",
+      "model": "AverVision F50-8M - Xuất xứ: Trung Quốc",
+      "room": "Phòng 1 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "qty": 1,
+      "status": "Chờ xác nhận",
+      "category": "Khám nghiệm hiện trường",
+      "custom": false,
+      "note": "Nguồn: Thông kê phương tiện thực hành Khoa KTHS cơ sở chính 2026.xlsx; Sheet1 dòng 9\nĐánh giá gốc: TB\nChưa được xác nhận trạng thái trong app; chưa cho mượn.\nSerial: H78392748\nNguồn hình thành: Tự trang cấp; năm trang bị: 2017\nĐơn vị tính: Bộ; loại tài sản: Chuyên dùng\nCán bộ quản lý theo Excel: Bùi Văn Hoàn\nTổ Khám nghiệm hiện trường quản lý"
+    },
+    {
+      "id": "CS3-2026-003",
+      "name": "Valy KNHT",
+      "model": "Xuất xứ: Trung Quốc",
+      "room": "Phòng 1 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "qty": 3,
+      "status": "Chờ xác nhận",
+      "category": "Khám nghiệm hiện trường",
+      "custom": false,
+      "note": "Nguồn: Thông kê phương tiện thực hành Khoa KTHS cơ sở chính 2026.xlsx; Sheet1 dòng 10\nĐánh giá gốc: Kém\nChưa được xác nhận trạng thái trong app; chưa cho mượn.\nModel chưa được kê khai trong Excel.\nNguồn hình thành: Học viện; năm trang bị: 2019\nĐơn vị tính: Cái; loại tài sản: Chuyên dùng\nCán bộ quản lý theo Excel: Dùng chung\nTổ Khám nghiệm hiện trường quản lý"
+    },
+    {
+      "id": "CS3-2026-004",
+      "name": "Máy VSC 40HD + máy tính để bàn Dell",
+      "model": "VSC 40HD - Xuất xứ: Anh",
+      "room": "Phòng 2 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "qty": 2,
+      "status": "Chờ xác nhận",
+      "category": "Giám định kỹ thuật hình sự",
+      "custom": false,
+      "note": "Nguồn: Thông kê phương tiện thực hành Khoa KTHS cơ sở chính 2026.xlsx; Sheet1 dòng 13\nĐánh giá gốc: Không SD được\nChưa được xác nhận trạng thái trong app; chưa cho mượn.\nĐề xuất thanh lý trong Excel; chưa phải quyết định thanh lý.\nSerial: HD1235990\nNguồn hình thành: Học viện; năm trang bị: 2018\nĐơn vị tính: Bộ; loại tài sản: Chuyên dùng\nCán bộ quản lý theo Excel: Nguyễn Thị Yến\nTổ Giám định kỹ thuật hình sự quản lý"
+    },
+    {
+      "id": "CS3-2026-005",
+      "name": "Tủ xấy cho Ninhydrin, DFO",
+      "model": "DFC100A - Xuất xứ: Mỹ",
+      "room": "Phòng 2 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "qty": 2,
+      "status": "Tốt",
+      "category": "Giám định kỹ thuật hình sự",
+      "custom": false,
+      "note": "Nguồn: Thông kê phương tiện thực hành Khoa KTHS cơ sở chính 2026.xlsx; Sheet1 dòng 14\nĐánh giá gốc: Tốt\nNguồn hình thành: Đề án 29; năm trang bị: 2026\nĐơn vị tính: Bộ; loại tài sản: Chuyên dùng\nCán bộ quản lý theo Excel: Trần Quyết\nTổ Giám định kỹ thuật hình sự quản lý"
+    },
+    {
+      "id": "CS3-2026-006",
+      "name": "Bộ xông iot",
+      "model": "FUM250 - Xuất xứ: Mỹ",
+      "room": "Phòng 2 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "qty": 2,
+      "status": "Tốt",
+      "category": "Giám định kỹ thuật hình sự",
+      "custom": false,
+      "note": "Nguồn: Thông kê phương tiện thực hành Khoa KTHS cơ sở chính 2026.xlsx; Sheet1 dòng 15\nĐánh giá gốc: Tốt\nNguồn hình thành: Đề án 29; năm trang bị: 2026\nĐơn vị tính: Bộ; loại tài sản: Chuyên dùng\nCán bộ quản lý theo Excel: Trần Quyết\nTổ Giám định kỹ thuật hình sự quản lý"
+    },
+    {
+      "id": "CS3-2026-007",
+      "name": "Hệ thống nâng cao chất lượng hình ảnh video",
+      "model": "TS 64 - Xuất xứ: Anh",
+      "room": "Phòng 3 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "qty": 1,
+      "status": "Tốt",
+      "category": "Phương tiện kỹ thuật phòng, chống tội phạm",
+      "custom": false,
+      "note": "Nguồn: Thông kê phương tiện thực hành Khoa KTHS cơ sở chính 2026.xlsx; Sheet1 dòng 18\nĐánh giá gốc: Tốt\nNguồn hình thành: Đề án 29; năm trang bị: 2026\nĐơn vị tính: HT; loại tài sản: Tài sản đặc biệt\nCán bộ quản lý theo Excel: Lê Văn Tùng\nTổ Kỹ thuật phòng, chống tội phạm quản lý"
+    },
+    {
+      "id": "CS3-2026-008",
+      "name": "Máy tính xách tay kèm theo hệ thống nâng cao chất lượng hình ảnh video",
+      "model": "AORUS 16X (X6LAG) - Xuất xứ: Đài Loan",
+      "room": "Phòng 3 - Cơ sở 3",
+      "campus": "Cơ sở 3",
+      "qty": 1,
+      "status": "Tốt",
+      "category": "Phương tiện kỹ thuật phòng, chống tội phạm",
+      "custom": false,
+      "note": "Nguồn: Thông kê phương tiện thực hành Khoa KTHS cơ sở chính 2026.xlsx; Sheet1 dòng 19\nĐánh giá gốc: Tốt\nNguồn hình thành: Đề án 29; năm trang bị: 2026\nĐơn vị tính: Chiếc; loại tài sản: Tài sản đặc biệt\nCán bộ quản lý theo Excel: Lê Văn Tùng\nTổ Kỹ thuật phòng, chống tội phạm quản lý"
     }
   ],
   "loanSequences": {
