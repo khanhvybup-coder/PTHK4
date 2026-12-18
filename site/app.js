@@ -416,13 +416,19 @@ function renderOverviewSourcePanels() {
       return `<tr><td><a href="#">${escapeHtml(room.name)}</a></td><td>${assets.length}</td><td>${quantity}</td><td><span class="status ${statusClass}">${escapeHtml(status)}</span></td></tr>`;
     }).join('');
     const assetBody = document.getElementById(`overviewAssetRowsCs${number}`);
+    if(roomBody && !rooms.length)roomBody.innerHTML='<tr class="campus-data-missing"><td colspan="4">Chưa có dữ liệu phòng của '+escapeHtml(campus)+'. Cần bổ sung dữ liệu vào nguồn đang chạy, không chỉ deploy giao diện.</td></tr>';
     if (assetBody) assetBody.innerHTML = equipmentCategories.map((category, index) => {
       const assets = inventory.filter((asset) => (equipmentCategories.includes(asset.category) ? asset.category : suggestedEquipmentCategory(asset)) === category);
       const quantity = assets.reduce((sum, asset) => sum + Math.max(0, Number(asset.qty) || 0), 0);
       return `<div class="loan-row overview-group-row"><b class="row-number">${index + 1}</b><span class="loan-icon" aria-hidden="true">☷</span><div class="loan-copy"><strong>${escapeHtml(category)}</strong></div><div class="loan-meta"><strong class="overview-group-quantity">${quantity}</strong><small>đơn vị</small></div></div>`;
     }).join('');
     const empty = document.getElementById(`overviewCampus${number}Empty`);
-    if (empty) empty.hidden = inventory.length > 0;
+    if (empty) {
+      empty.hidden = inventory.length > 0;
+      empty.textContent = number===3 && !rooms.length
+        ? 'Dữ liệu đang dùng chưa có Cơ sở 3. Sau khi sao lưu, chạy supabase/005_bo_sung_co_so_3_mot_lan.sql để bổ sung, không reset.'
+        : 'Chưa có phương tiện được nhập cho cơ sở này.';
+    }
   }
 }
 
@@ -1156,7 +1162,7 @@ function renderRoomRows() {
   const start = 0;
   body.innerHTML = ['Cơ sở 3', 'Cơ sở 4'].map((campusName) => {
     const campusRooms = filtered.filter((room) => campusOf(room) === campusName);
-    if (!campusRooms.length) return '';
+    if (!campusRooms.length) return roomBuilding?.value && roomBuilding.value!==campusName ? '' : `<section class="panel room-table-panel room-campus-panel" data-campus="${campusName==='Cơ sở 3'?'cs3':'cs4'}"><h2 class="room-campus-heading">${escapeHtml(campusName)}</h2><p class="campus-notice">Không có phòng phù hợp. Nếu cơ sở chưa được bổ sung vào dữ liệu đang chạy, cần thực hiện bước cập nhật dữ liệu.</p></section>`;
     const rows = campusRooms.map((room, index) => {
     const status = normalizeRoomOperationalStatus(room.operationalStatus);
     const statusClass = status === 'Tốt' ? 'success' : status === 'Đang bảo trì' ? 'warning' : 'danger';
@@ -1192,7 +1198,7 @@ function renderRoomRows() {
 function populateRoomFilters() {
   if (!roomBuilding) return;
   const selected = roomBuilding.value;
-  roomBuilding.innerHTML = '<option value="">Cơ sở: Tất cả</option>' + [...new Set(roomData.map(campusOf))]
+  roomBuilding.innerHTML = '<option value="">Cơ sở: Tất cả</option>' + ['Cơ sở 3','Cơ sở 4']
     .map((campus) => `<option value="${escapeHtml(campus)}">${escapeHtml(campus)}</option>`).join('');
   if ([...roomBuilding.options].some((option) => option.value === selected)) roomBuilding.value = selected;
   window.KTHSCampuses.paintAll();

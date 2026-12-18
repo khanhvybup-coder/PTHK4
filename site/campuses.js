@@ -40,17 +40,11 @@
     return field;
   }
   document.getElementById('overviewView')?.prepend(selector('overviewCampus', 'Thống kê theo cơ sở'));
-  const buildLabel=document.createElement('div');
-  buildLabel.className='kths-build-label';
-  buildLabel.textContent='BẢN CS3/CS4 · XÁC THỰC THEO THAO TÁC · 8 PHÒNG · DỮ LIỆU KHỞI TẠO 192 ĐƠN VỊ';
-  buildLabel.title='Giao diện tách Cơ sở 3/Cơ sở 4; bốn loại phương tiện Cơ sở 3 chờ xác nhận.';
-  document.querySelector('main')?.prepend(buildLabel);
   document.querySelector('.equipment-filters')?.prepend(selector('equipmentCampus', 'Cơ sở phương tiện'));
   document.getElementById('borrowEquipmentGroups')?.before(selector('borrowEquipmentCampus', 'Cơ sở cấp phương tiện'));
   const style = document.createElement('style');
   style.textContent = '.campus-field{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;color:#40566b;font-size:13px}.campus-field select{min-width:145px;max-width:100%;height:38px;border:1px solid #dfe7ec;border-radius:6px;padding:0 10px;background:#fff;color:#20384b;font:inherit}.equipment-filters .campus-field{margin:0}.equipment-filters .campus-field>span{display:none}.equipment-filters{grid-template-columns:repeat(5,minmax(125px,1fr))!important}.room-campus-label{display:block;color:#718091;font-size:12px;margin-top:5px}.room-campus-select{max-width:100%;margin-top:5px}.campus-notice{margin:0 0 12px;color:#526a7c;font-size:13px}@media(max-width:900px){.equipment-filters{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:480px){.campus-field select{font-size:16px}.equipment-filters{grid-template-columns:1fr!important}}';
   document.head.append(style);
-  style.textContent += '.kths-build-label{padding:6px 14px;background:#fff7df;border-bottom:1px solid #edcf7b;color:#754600;font-size:11px;font-weight:750;letter-spacing:.2px;line-height:1.4}.kths-build-label:empty{display:none}';
   style.textContent += `
     #overviewCampus,#equipmentCampus,#borrowEquipmentCampus,#roomBuilding,.room-campus-select { border-width:2px; font-weight:700; background-color:#eef2f6; color:#334155; }
     select[data-campus="cs3"] { border-color:#2563eb!important; background-color:#eff6ff!important; color:#1e40af!important; }

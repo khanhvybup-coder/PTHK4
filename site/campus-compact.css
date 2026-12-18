@@ -1,0 +1,58 @@
+/* Keep both campus summaries visible on desktop without hiding rows or page overflow. */
+#overviewView .campus-data-missing { padding:8px; color:#8a4910; background:#fff8ee; font-size:12px; line-height:1.45; }
+#overviewView .campus-data-missing td { white-space:normal; }
+@media (min-width: 1000px) {
+  #overviewView.content-wrap, #roomsView.content-wrap { padding:10px 20px 14px; }
+  #overviewView > .campus-field { margin-bottom:8px; }
+  #overviewView > .campus-field select { height:32px; }
+  #overviewView .metrics-grid, #roomsView .metrics-grid { gap:10px; margin-bottom:10px; grid-template-columns:repeat(5,minmax(0,1fr)); }
+  #overviewView .metrics-grid .metric-card, #roomsView .metrics-grid .metric-card { height:68px; min-height:68px; padding:8px 12px; gap:9px; }
+  #overviewView .metrics-grid .metric-icon, #roomsView .metrics-grid .metric-icon { width:36px; height:38px; flex-basis:36px; }
+  #overviewView .metrics-grid .metric-icon svg, #roomsView .metrics-grid .metric-icon svg { width:31px; height:31px; }
+  #overviewView .metrics-grid .metric-copy strong, #roomsView .metrics-grid .metric-copy strong { font-size:23px; }
+  #overviewView .metrics-grid .metric-copy span, #roomsView .metrics-grid .metric-copy span { font-size:10px; }
+  #overviewView .overview-campus-section { margin-top:10px; }
+  #overviewView .overview-campus-section .overview-campus-heading { padding:4px 10px!important; margin:0 0 6px; font-size:17px; line-height:1.3; }
+  #overviewView .overview-campus-section .top-panels { gap:12px; grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); }
+  #overviewView .overview-campus-section .panel { padding:10px 12px; min-height:0; }
+  #overviewView .overview-campus-section .panel-header { margin-bottom:5px; gap:8px; }
+  #overviewView .overview-campus-section .panel-header h3 { font-size:16px; }
+  #overviewView .overview-campus-section .link-button { font-size:12px; padding:2px; }
+  #overviewView .overview-campus-section .usage-panel th { font-size:11px; padding:5px 3px; white-space:normal; line-height:1.25; }
+  #overviewView .overview-campus-section .usage-panel td { height:29px; font-size:12px; padding:4px 3px; line-height:1.25; }
+  #overviewView .overview-campus-section .status { padding:3px 7px; font-size:10px; }
+  #overviewView .overview-campus-section .loan-row { min-height:35px; grid-template-columns:14px minmax(0,1fr) 44px; gap:7px; }
+  #overviewView .overview-campus-section .loan-icon { display:none; }
+  #overviewView .overview-campus-section .loan-copy strong { font-size:12px; line-height:1.3; }
+  #overviewView .overview-campus-section .row-number { font-size:11px; }
+  #overviewView .overview-campus-section .loan-meta { gap:2px; }
+  #overviewView .overview-campus-section .loan-meta small { font-size:10px; line-height:1.1; }
+  #overviewView .overview-campus-section .overview-group-quantity { font-size:16px; }
+  #overviewView .overview-campus-empty { font-size:11px; line-height:1.3; margin:0 0 5px; }
+  #roomsView .rooms-toolbar { padding:8px 12px; margin-bottom:10px; }
+  #roomsView .rooms-toolbar .search-field, #roomsView .rooms-toolbar select, #roomsView .rooms-toolbar button { height:34px; }
+  #roomsView .room-campus-tables { gap:12px; }
+  #roomsView .room-campus-panel { padding:0 10px 8px; }
+  #roomsView .room-campus-heading { padding:8px 0 5px; font-size:17px; }
+  #roomsView .room-campus-tables .rooms-table { min-width:0; table-layout:fixed; }
+  #roomsView .room-campus-tables .rooms-table th { padding:6px 4px; white-space:normal; font-size:12px; line-height:1.25; }
+  #roomsView .room-campus-tables .rooms-table td { height:35px; padding:4px; font-size:12px; line-height:1.3; white-space:normal; overflow-wrap:anywhere; }
+  #roomsView .room-campus-tables .room-display-field { padding:0; font-size:12px; line-height:1.3; }
+  #roomsView .room-campus-tables .room-name-cell a { white-space:normal; font-size:13px; line-height:1.3; }
+  #roomsView .room-campus-tables td > .room-campus-label { display:none; }
+  #roomsView .room-capacity-field { gap:4px; flex-wrap:wrap; }
+  #roomsView .room-capacity-value { font-size:13px; }
+  #roomsView .room-capacity-field > span:last-child { font-size:10px; }
+  #roomsView .room-row-actions { gap:4px; flex-wrap:wrap; }
+  #roomsView .rooms-table .room-action-button { width:27px; height:27px; }
+  #roomsView .rooms-table .status { padding:4px 7px; font-size:11px; }
+}
+@media (min-width: 1280px) {
+  #roomsView .room-campus-tables { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+  #roomsView .room-campus-tables .rooms-table th:nth-child(1), #roomsView .room-campus-tables .rooms-table td:nth-child(1) { width:5%; }
+  #roomsView .room-campus-tables .rooms-table th:nth-child(2), #roomsView .room-campus-tables .rooms-table td:nth-child(2) { width:22%; }
+  #roomsView .room-campus-tables .rooms-table th:nth-child(3), #roomsView .room-campus-tables .rooms-table td:nth-child(3) { width:30%; }
+  #roomsView .room-campus-tables .rooms-table th:nth-child(4), #roomsView .room-campus-tables .rooms-table td:nth-child(4) { width:15%; }
+  #roomsView .room-campus-tables .rooms-table th:nth-child(5), #roomsView .room-campus-tables .rooms-table td:nth-child(5) { width:14%; }
+  #roomsView .room-campus-tables .rooms-table th:nth-child(6), #roomsView .room-campus-tables .rooms-table td:nth-child(6) { width:14%; }
+}
