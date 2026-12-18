@@ -59,7 +59,13 @@ set version = version + 1,
           'createdAt', null,
           'updatedAt', null
         )
-      ),
+      ) || coalesce((
+        select jsonb_agg(room order by position)
+        from jsonb_array_elements(document->'rooms') with ordinality as existing(room, position)
+        where room->>'name' not in (
+          'Phòng 1 - CS155','Phòng 2 - CS155','Phòng 3 - CS155','Phòng 1 - CS200','Phòng 2 - CS200'
+        ) and room->>'id' not in ('source-0','source-1','source-2','source-3','source-4')
+      ), '[]'::jsonb),
       'updatedAt', to_char(now() at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')
     ),
     updated_at = now()
