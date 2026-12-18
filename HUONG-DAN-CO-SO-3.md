@@ -28,7 +28,7 @@ Tổng quan: mỗi cơ sở là một hàng, bảng phòng bên trái và thốn
 
 1. Sao lưu dòng `main` của bảng `kths_app_state` trên Supabase.
 2. Cập nhật nội dung gói lên GitHub đang nối Netlify, chờ Netlify Published.
-3. Với Supabase đã có dữ liệu: sau khi deploy mã mới Published, chạy `supabase/003_campuses_cs3.sql`, rồi `supabase/004_cs3_equipment_functions.sql` trong SQL Editor. Script 003 thêm thông tin cơ sở/ba phòng; 004 thêm 8 loại phương tiện và sửa tên công năng. Script có kiểm tra trùng để chạy lại không nhân đôi danh mục, không ghi đè bản ghi phương tiện đã có. Chưa thực thi các script này trên Supabase thật.
+3. Với Supabase đã có dữ liệu nhưng chưa có CS3: sau khi sao lưu và deploy mã mới Published, chạy `supabase/005_bo_sung_co_so_3_mot_lan.sql` trong SQL Editor. Tệp đã gộp việc thêm ba phòng, tám loại phương tiện và tên công năng, có kiểm tra trùng. Không cần chạy thêm 003/004; không reset dữ liệu. Chưa thực thi script này trên Supabase thật.
 4. Tải lại trang: Cơ sở 4 có 5 phòng/178 đơn vị; Cơ sở 3 có 3 phòng/14 đơn vị, tổng sức chứa 90. Tổng hai cơ sở là 8 phòng/192 đơn vị theo dữ liệu gói, chưa tính thay đổi bạn đã nhập sau này.
 
 Nếu Supabase mới hoàn toàn, dữ liệu khởi tạo đóng kèm đã có 8 phòng; không cần chạy lại script chỉ để thêm phòng.

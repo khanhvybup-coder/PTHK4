@@ -22,7 +22,7 @@
 4. Có thể đặt biến server-only **KTHS_ACTION_SECRET** bằng chuỗi ngẫu nhiên dài riêng. Nếu không đặt, Function dùng service-role key hiện có làm khóa ký, không gửi khóa này xuống trình duyệt.
 5. Mặc định đúng yêu cầu: **KTHS_MANAGER_ACTION_PASSWORD=1807**, **KTHS_APPROVER_ACTION_PASSWORD=0112**, **KTHS_BORROW_ACTION_PASSWORD=3103**. Các biến này chỉ đặt trên Netlify (không PUBLIC_/VITE_). Không cấu hình vẫn dùng các giá trị mặc định này; không nhập 0112 thành số 112.
 6. Không cần tạo tài khoản Auth mới. Không cần tắt RLS. Các lệnh ghi chỉ qua Function có xác thực theo thao tác. Dữ liệu vẫn nằm trong kths_app_state/main.
-7. Nếu đã có dữ liệu Cơ sở 3, không chạy SQL reset; chỉ cập nhật mã và redeploy cho bước xin ý kiến. Không cần tạo tài khoản Auth cho Tiến/Công. Nếu site chưa có ba phòng/8 loại phương tiện CS3: sau khi deploy, chạy lần lượt **supabase/003_campuses_cs3.sql** và **supabase/004_cs3_equipment_functions.sql**.
+7. Nếu đã có dữ liệu Cơ sở 3, không chạy SQL reset; chỉ cập nhật mã và redeploy cho bước xin ý kiến. Không cần tạo tài khoản Auth cho Tiến/Công. Nếu site chưa có ba phòng/8 loại phương tiện CS3: sau khi sao lưu và deploy, chạy **supabase/005_bo_sung_co_so_3_mot_lan.sql** để bổ sung cả hai, không cần thêm 003/004.
 
 ## Giới hạn bảo mật cần biết
 
@@ -34,4 +34,4 @@ Bản online không còn phiên Supabase Auth để đăng ký kênh Realtime c�
 
 ## Chạy thử offline
 
-Giải nén ZIP vào thư mục mới, chạy **MO-UNG-DUNG.cmd**, để ứng dụng tự chọn cổng và mở đúng phiên bản. Phải thấy nhãn **XÁC THỰC THEO THAO TÁC**. Không mở lại cổng cũ. Gói có dữ liệu thử đóng kèm; không ghi đè bản dữ liệu phát sinh ở thư mục khác.
+Giải nén ZIP vào thư mục mới, chạy **MO-UNG-DUNG.cmd**, để ứng dụng tự chọn cổng và mở đúng phiên bản. Đã bỏ dòng nhãn vàng theo yêu cầu; kiểm tra có hai cơ sở và tổng 8 phòng/192 đơn vị trong dữ liệu đóng kèm. Không mở lại cổng cũ. Không ghi đè bản dữ liệu phát sinh ở thư mục khác.

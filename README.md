@@ -1,5 +1,7 @@
 # KTHS — Cơ sở 3/4, xác thực theo thao tác
 
+**Cập nhật mới:** bỏ dòng vàng và thu gọn hai cơ sở trên desktop. Nếu vẫn thấy 5 phòng/178 đơn vị thì dữ liệu Supabase chưa có CS3: xem **CAP-NHAT-CO-SO-3.md**, sao lưu rồi chạy **supabase/005_bo_sung_co_so_3_mot_lan.sql** một lần. Chỉ deploy giao diện không tự thêm dữ liệu đang thiếu.
+
 Đọc **HUONG-DAN-XAC-THUC-THAO-TAC.md** trước khi triển khai. Bản này thay thế giao diện tài khoản/mật khẩu cũ trên topbar. Không cần chạy setup-auth-users.cjs; không xóa tài khoản Supabase cũ.
 
 ## Quyền sử dụng
@@ -25,7 +27,7 @@ Dữ liệu vận hành online là dòng main của kths_app_state, không phả
 3. Netlify giữ SUPABASE_URL và SUPABASE_SERVICE_ROLE_KEY. Khóa chỉ nằm ở server. Có thể đặt KTHS_ACTION_SECRET dài/ngẫu nhiên riêng; nếu không đặt, server ký token bằng service-role key. Biến mật khẩu tùy chọn: KTHS_MANAGER_ACTION_PASSWORD (1807), KTHS_APPROVER_ACTION_PASSWORD (0112, giữ số 0 đầu), KTHS_BORROW_ACTION_PASSWORD (3103).
 4. Chờ Published. Không cần đăng nhập Supabase Auth trên giao diện; RLS giữ nguyên. Chỉ Function có service-role key được ghi document.
 5. Nếu project mới, chạy supabase/001_schema.sql để tạo cấu trúc, rồi mở site để khởi tạo dữ liệu đóng kèm. Không cần tạo 9 tài khoản Auth.
-6. Project cũ đã đủ dữ liệu CS3: không cần thêm SQL cho bản quyền này. Nếu chưa có CS3: sau khi deploy, chạy lần lượt supabase/003_campuses_cs3.sql rồi supabase/004_cs3_equipment_functions.sql, sau khi sao lưu. Không chạy reset-loans.sql trừ khi chủ động muốn xóa phiếu.
+6. Project cũ đã đủ dữ liệu CS3: không cần thêm SQL. Nếu chưa có CS3: sau khi sao lưu và deploy, chạy supabase/005_bo_sung_co_so_3_mot_lan.sql để bổ sung cả phòng và phương tiện trong một giao dịch. Không cần chạy thêm 003/004, không reset phiếu.
 7. Kiểm tra topbar không còn tên/mật khẩu. Mở Tạo phiếu phải hỏi 3103; quản lý phải đúng tên/cơ sở và 1807. Không mật khẩu thì API ghi phải trả 401; sai cơ sở trả 403.
 
 Các file setup-auth-users.cjs, supabase-auth.js và schema profiles là tài liệu/mã tương thích cũ, không được nạp hay sử dụng trong luồng giao diện hiện tại; không dùng chúng để cấp quyền cho bản này.
