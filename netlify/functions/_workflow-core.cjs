@@ -30,9 +30,15 @@ const remoteUploads = process.env.KTHS_REMOTE_UPLOADS === '1';
 function loadInventoryCatalog() {
   const sandbox = { window: {} };
   try {
-    vm.createContext(sandbox);
-    const source = fs.readFileSync(path.join(root, 'source-data.js'), 'utf8');
-    vm.runInContext(source, sandbox, { filename: 'source-data.js' });
+    const seedFile=path.join(__dirname,'seed-state.json');
+    if(fs.existsSync(seedFile)){
+      const seed=JSON.parse(fs.readFileSync(seedFile,'utf8'));
+      sandbox.window.KTHS_SOURCE_DATA={assets:seed.inventory||[]};
+    }else{
+      vm.createContext(sandbox);
+      const source = fs.readFileSync(path.join(root, 'source-data.js'), 'utf8');
+      vm.runInContext(source, sandbox, { filename: 'source-data.js' });
+    }
   } catch (error) {
     if (process.env.KTHS_ALLOW_EMPTY_CATALOG === '1') return [];
     throw error;
@@ -73,9 +79,15 @@ function loadRoomCatalog() {
     { id: 'cs3-room-3', name: 'Phòng 3 - Cơ sở 3', campus: 'Cơ sở 3', function: 'Thực hành kỹ thuật phòng, chống tội phạm', capacity: 30, operationalStatus: 'Tốt', custom: false }
   ];
   try {
-    vm.createContext(sandbox);
-    const source = fs.readFileSync(path.join(root, 'source-data.js'), 'utf8');
-    vm.runInContext(source, sandbox, { filename: 'source-data.js' });
+    const seedFile=path.join(__dirname,'seed-state.json');
+    if(fs.existsSync(seedFile)){
+      const seed=JSON.parse(fs.readFileSync(seedFile,'utf8'));
+      sandbox.window.KTHS_SOURCE_DATA={rooms:seed.rooms||[]};
+    }else{
+      vm.createContext(sandbox);
+      const source = fs.readFileSync(path.join(root, 'source-data.js'), 'utf8');
+      vm.runInContext(source, sandbox, { filename: 'source-data.js' });
+    }
   } catch (error) {
     if (process.env.KTHS_ALLOW_EMPTY_CATALOG === '1') return fallbackRooms;
     throw error;
@@ -165,6 +177,8 @@ class ApiError extends Error {
 }
 
 let workflowState;
+const appLogin=require('./_app-login.cjs').createAppLogin({ApiError,secure:false,
+  secret:process.env.KTHS_APP_LOGIN_SECRET||process.env.KTHS_ACTION_SECRET});
 const actionAccess=require('./_action-access.cjs').createActionAccess({ApiError,executeCommand,
   secret:process.env.KTHS_ACTION_SECRET||process.env.SUPABASE_SERVICE_ROLE_KEY||null});
 let writeQueue = Promise.resolve();
@@ -292,9 +306,10 @@ function imageMetadataValue(item, index) {
 
   const url = textValue(source.url || source.imageUrl, `equipment.${index}.image.url`, { required: true, max: remoteUploads ? 1000 : 200 });
   if (remoteUploads) {
-    fail(!/^https:\/\/[^\s]+$/i.test(url), 400, 'VALIDATION_ERROR', `Duong dan anh phuong tien dong ${index + 1} khong hop le.`, { field: `equipment.${index}.image.url` });
+    fail(!/^https:\/\/[^\s]+$/i.test(url)&&!/^\/api\/media\/[a-f0-9]{32}\.(?:jpg|png|webp)$/.test(url), 400, 'VALIDATION_ERROR', `Duong dan anh phuong tien dong ${index + 1} khong hop le.`, { field: `equipment.${index}.image.url` });
     const filename = textValue(source.filename, `equipment.${index}.image.filename`, { required: true, max: 100 });
     fail(!uploadFilenamePattern.test(filename), 400, 'VALIDATION_ERROR', `Ten tep anh phuong tien dong ${index + 1} khong hop le.`, { field: `equipment.${index}.image.filename` });
+    fail(url.startsWith('/api/media/')&&url!=='/api/media/'+filename,400,'VALIDATION_ERROR','Tên ảnh không khớp đường dẫn.');
     const expectedType = types[path.extname(filename).toLowerCase()];
     const contentType = textValue(source.contentType || expectedType, `equipment.${index}.image.contentType`, { required: true, max: 50 }).toLowerCase();
     fail(!uploadTypes.has(contentType) || expectedType !== contentType, 400, 'VALIDATION_ERROR', `Loai anh phuong tien dong ${index + 1} khong hop le.`, { field: `equipment.${index}.image.contentType` });
@@ -1007,7 +1022,7 @@ async function serveUpload(req, res, pathname) {
   res.writeHead(200, {
     'Content-Type': types[path.extname(filename).toLowerCase()] || 'application/octet-stream',
     'Content-Length': stat.size,
-    'Cache-Control': 'public, max-age=31536000, immutable',
+    'Cache-Control': 'private, no-store',
     'Content-Disposition': `inline; filename="${filename}"`,
     'X-Content-Type-Options': 'nosniff'
   });
@@ -1232,7 +1247,7 @@ function broadcastState() {
   }
 }
 
-function openEventStream(req, res) {
+function openEventStream(req, res, session) {
   res.writeHead(200, {
     'Content-Type': 'text/event-stream; charset=utf-8',
     'Cache-Control': 'no-cache, no-transform',
@@ -1243,7 +1258,9 @@ function openEventStream(req, res) {
   res.write('retry: 2000\n\n');
   writeSse(res);
   eventClients.add(res);
-  const close = () => eventClients.delete(res);
+  const expiry=setTimeout(()=>res.end(),Math.max(1,session.expiresAt-Date.now()));
+  expiry.unref?.();
+  const close = () => {clearTimeout(expiry);eventClients.delete(res);};
   req.on('close', close);
   res.on('close', close);
   res.on('error', close);
@@ -1288,6 +1305,20 @@ async function route(req, res) {
     throw new ApiError(400, 'INVALID_PATH', 'Đường dẫn không hợp lệ.');
   }
 
+  if(['/api/app-login','/api/app-session','/api/app-logout'].includes(pathname)){
+    if(pathname==='/api/app-session'){
+      fail(req.method!=='GET',405,'METHOD_NOT_ALLOWED','Chỉ hỗ trợ GET.');
+      json(res,200,{ok:true,user:appLogin.requireSession(req.headers)});return;
+    }
+    fail(req.method!=='POST',405,'METHOD_NOT_ALLOWED','Chỉ hỗ trợ POST.');
+    appLogin.checkMutation(req.headers,'http://'+req.headers.host);
+    if(pathname==='/api/app-logout'){json(res,200,{ok:true},{'Set-Cookie':appLogin.clearCookie()});return;}
+    const session=appLogin.login(await readRequestJson(req),req.socket.remoteAddress);
+    json(res,200,{ok:true,user:session.user},{'Set-Cookie':session.cookie});return;
+  }
+  // The launcher needs only the opaque build identity before app login.
+  const session=(pathname.startsWith('/api/')&&pathname!=='/api/offline-instance')||pathname.startsWith('/uploads/')
+    ? appLogin.requireSession(req.headers):null;
   if(pathname==='/api/action-unlock'){
     fail(req.method!=='POST',405,'METHOD_NOT_ALLOWED','Chỉ hỗ trợ POST.');
     json(res,200,actionAccess.unlock(await readRequestJson(req),req.socket.remoteAddress));
@@ -1346,7 +1377,7 @@ async function route(req, res) {
 
   if (pathname === '/api/events') {
     fail(req.method !== 'GET', 405, 'METHOD_NOT_ALLOWED', 'Chỉ hỗ trợ GET /api/events.');
-    openEventStream(req, res);
+    openEventStream(req, res,session);
     return;
   }
 

@@ -12,6 +12,8 @@ const {
 } = require('./_workflow-core.cjs');
 const { parseEquipmentFile, maxFileBytes } = require('./_equipment-import.cjs');
 const {createActionAccess}=require('./_action-access.cjs');
+const appLogin=require('./_app-login.cjs').createAppLogin({ApiError,secure:true,
+  secret:process.env.KTHS_APP_LOGIN_SECRET||process.env.KTHS_ACTION_SECRET||process.env.SUPABASE_SERVICE_ROLE_KEY});
 const actionAccess=createActionAccess({ApiError,executeCommand,
   secret:process.env.KTHS_ACTION_SECRET||process.env.SUPABASE_SERVICE_ROLE_KEY||null});
 
@@ -46,7 +48,15 @@ function json(statusCode, value, headers = {}) {
       'x-content-type-options': 'nosniff',
       ...headers
     },
-    body: value == null ? '' : JSON.stringify(value)
+    body: value == null ? '' : JSON.stringify(value,(_key,item)=>{
+      if(typeof item!=='string')return item;
+      const base=String(process.env.SUPABASE_URL||'').replace(/\/+$/,'')+'/storage/v1/object/public/'+uploadBucket+'/';
+      if(item.startsWith(base)){
+        const name=item.slice(base.length);
+        if(/^[a-f0-9]{32}\.(jpg|png|webp)$/.test(name))return '/api/media/'+name;
+      }
+      return item;
+    })
   };
 }
 
@@ -200,7 +210,7 @@ async function uploadImage(event) {
   });
   const { url } = env();
   return {
-    url: `${url}/storage/v1/object/public/${uploadBucket}/${filename}`,
+    url: '/api/media/'+filename,
     filename,
     contentType,
     size: buffer.length,
@@ -212,6 +222,30 @@ async function route(event) {
   const method = String(event.httpMethod || event.requestContext?.http?.method || 'GET').toUpperCase();
   const endpoint = endpointFromEvent(event);
   if (method === 'OPTIONS') return { statusCode: 204, headers: { allow: 'GET,HEAD,POST,OPTIONS' }, body: '' };
+  if(['app-login','app-session','app-logout'].includes(endpoint)){
+    if(endpoint==='app-session'){
+      if(method!=='GET')throw new ApiError(405,'METHOD_NOT_ALLOWED','Chỉ hỗ trợ GET.');
+      return json(200,{ok:true,user:appLogin.requireSession(event.headers)});
+    }
+    if(method!=='POST')throw new ApiError(405,'METHOD_NOT_ALLOWED','Chỉ hỗ trợ POST.');
+    const origin=new URL(event.rawUrl||event.raw_url||'https://'+(event.headers?.host||event.headers?.Host||'localhost')).origin;
+    appLogin.checkMutation(event.headers,origin);
+    if(endpoint==='app-logout')return json(200,{ok:true},{'set-cookie':appLogin.clearCookie()});
+    const session=appLogin.login(parseJsonBody(event),event.headers?.['x-nf-client-connection-ip']||event.headers?.['x-forwarded-for']||'unknown');
+    return json(200,{ok:true,user:session.user},{'set-cookie':session.cookie});
+  }
+  // Both entry accounts grant app access only. Action passwords remain mandatory for writes.
+  appLogin.requireSession(event.headers);
+  const mediaPath=new URL(event.rawUrl||event.raw_url||'https://local'+(event.path||'/')).pathname;
+  const mediaMatch=mediaPath.match(/\/(?:api|kths-api)\/media\/([a-f0-9]{32}\.(?:jpg|png|webp))$/);
+  if(mediaMatch){
+    if(!['GET','HEAD'].includes(method))throw new ApiError(405,'METHOD_NOT_ALLOWED','Chỉ hỗ trợ GET/HEAD.');
+    const response=await supabaseFetch('/storage/v1/object/authenticated/'+uploadBucket+'/'+mediaMatch[1]);
+    return {statusCode:200,headers:{
+      'content-type':response.headers.get('content-type')||'application/octet-stream',
+      'cache-control':'private, no-store','x-content-type-options':'nosniff'
+    },body:method==='HEAD'?'':Buffer.from(await response.arrayBuffer()).toString('base64'),isBase64Encoded:true};
+  }
 
   if (endpoint === 'config') {
     if (method !== 'GET') throw new ApiError(405, 'METHOD_NOT_ALLOWED', 'Chỉ hỗ trợ GET /api/config.');
