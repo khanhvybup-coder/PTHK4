@@ -1,0 +1,16 @@
+html.app-login-locked .app-shell,html.app-login-locked body>dialog,html.app-login-locked #toast{display:none!important}
+.app-login-page[hidden]{display:none}
+.app-login-page{min-height:100dvh;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:linear-gradient(135deg,#edf7f6,#f5f8fc);color:#18374a}
+.app-login-card{width:min(420px,100%);box-sizing:border-box;padding:28px;border:1px solid #dfe9eb;border-radius:12px;background:#fff;box-shadow:0 12px 40px #143b5012}
+.app-login-card h1{margin:0 0 8px;font-size:20px;font-weight:800;line-height:1.4;color:#0b6668;text-align:center}
+.app-login-card p{line-height:1.5}
+.app-login-help{color:#0b6668;font-size:15px;font-weight:750;letter-spacing:.35px;margin:0 0 20px;text-align:center;text-transform:uppercase}
+.app-login-card label{display:grid;gap:8px;margin:16px 0;font-size:14px;font-weight:600}
+.app-login-card input,.app-login-card select{width:100%;height:44px;padding:8px 12px;font:inherit;font-size:16px;color:#18374a;border:1px solid #b9ccd4;border-radius:6px;box-sizing:border-box;background:#fff}
+.app-login-card input:focus,.app-login-card select:focus{outline:3px solid #0b666833;border-color:#0b6668}
+.app-login-card button[type=submit]{width:100%;min-height:44px;border:0;border-radius:6px;background:#0b5558;color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.app-login-card button:disabled{opacity:.65;cursor:wait}
+.app-login-error{min-height:22px;font-size:13px;color:#b42318;margin:12px 0}
+.app-logout-button{min-height:34px;padding:6px 12px;border:1px solid #b9ccd4;border-radius:6px;background:#fff;color:#284b5b;font:inherit;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer}
+.topbar-actions:has(.app-logout-button){width:auto}
+@media(max-width:480px){.app-login-page{padding:16px}.app-login-card{padding:22px}.app-logout-button{font-size:11px;padding:6px 8px}}

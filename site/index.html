@@ -1,21 +1,29 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" class="app-login-locked">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>Khoa Kỹ thuật Hình sự | Tổng quan</title>
-    <script>
-      if (window.location.protocol === 'file:') {
-        window.location.replace(`http://127.0.0.1:4173/${window.location.search}${window.location.hash}`);
-      }
-    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="campus-compact.css" />
+    <link rel="stylesheet" href="login-gate.css" />
+    <style>html.app-login-locked .app-shell{display:none!important}</style>
   </head>
   <body data-authenticated="true">
+    <section class="app-login-page" id="appLoginPage" aria-labelledby="appLoginTitle">
+      <form class="app-login-card" id="appLoginForm">
+        <h1 id="appLoginTitle">KHOA KỸ THUẬT HÌNH SỰ</h1>
+        <p class="app-login-help">HỆ THỐNG QUẢN LÝ PHÒNG THỰC HÀNH</p>
+        <label>Người dùng<select id="appLoginUsername" name="username" required><option value="">Chọn người dùng</option><option value="usernv5">Khoa KTHS</option><option value="userkhac">Đơn vị khác</option></select></label>
+        <label>Mật khẩu<input id="appLoginPassword" type="password" name="password" autocomplete="current-password" maxlength="200" required /></label>
+        <p class="app-login-error" id="appLoginError" role="alert" aria-live="polite"></p>
+        <button id="appLoginSubmit" type="submit">Đăng nhập</button>
+        <noscript>Cần bật JavaScript và chạy ứng dụng qua máy chủ để đăng nhập.</noscript>
+      </form>
+    </section>
     <div class="app-shell">
       <aside class="sidebar" id="appSidebar" aria-label="Thanh điều hướng">
         <div class="brand-block">
@@ -624,10 +632,6 @@
     </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="deploy-config.js"></script>
-    <script src="source-data.js"></script>
-    <script src="campuses.js"></script>
-    <script src="action-access.js"></script>
-    <script src="app.js"></script>
-    <script src="workflow.js"></script>
+    <script src="login-gate.js"></script>
   </body>
 </html>

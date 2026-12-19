@@ -1885,7 +1885,12 @@
     updateRoleControls();
     const startOnline = async () => {
       await window.KTHSAuth?.ready?.();
-      await loadState();
+      if(window.KTHS_INITIAL_STATE){
+        const snapshot=window.KTHS_INITIAL_STATE;
+        delete window.KTHS_INITIAL_STATE;
+        applyState(snapshot);
+        setConnection('online','Đã tải dữ liệu');
+      }else await loadState();
       connectEvents();
     };
     startOnline();
