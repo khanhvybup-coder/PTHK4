@@ -1,8 +1,10 @@
 # Xác thực tại từng thao tác — không dùng tài khoản topbar
 
+**Bổ sung lớp vào app:** trước các bước dưới đây, phải đăng nhập **usernv5 / 1905** hoặc **userkhac / 0506**. Đây là hai tài khoản dùng chung để vào app, tách biệt quyền thao tác. Xem DANG-NHAP-APP4.md. Không còn cho xem dữ liệu API trước đăng nhập.
+
 ## Quy tắc mới
 
-- Topbar chỉ còn ngày và chuông, không có Mật khẩu, tên người dùng hoặc danh sách tài khoản. Không đăng nhập/đổi mật khẩu tài khoản trong app. Không xóa tài khoản Supabase Auth cũ hoặc lịch sử.
+- Topbar có ngày, chuông và nút Đăng xuất của phiên app4; không có bộ chọn tên/mật khẩu tài khoản cá nhân. Không xóa tài khoản Supabase Auth cũ hoặc lịch sử.
 - Bấm **Tạo phiếu mượn**: nhập **3103** rồi mới mở biểu mẫu trống. Phải nhập họ tên, đơn vị, phòng, mục đích, ngày mượn, ngày trả dự kiến, ghi chú, cơ sở cấp phương tiện và chọn phương tiện/nhập số lượng. Không có ghi chú thì ghi “Không”.
 - Mỗi phiếu mới thuộc một cơ sở; phòng và phương tiện phải cùng cơ sở đó. Muốn mượn ở hai cơ sở, lập hai phiếu.
 - **Cơ sở 3**: thêm/sửa/xóa phòng, phương tiện, nhập danh sách, duyệt/từ chối, giao và xác nhận đã trả: khai báo **Cao Duy Học** và mật khẩu **1807**.

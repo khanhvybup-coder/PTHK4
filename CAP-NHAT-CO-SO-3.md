@@ -4,7 +4,7 @@
 
 ## Hai bước cập nhật bản online
 
-1. **Giao diện:** cập nhật mã trong gói này lên repository đang nối Netlify, chờ Published. Đã bỏ dòng vàng; Tổng quan thu gọn và Phòng thực hành có hai bảng cạnh nhau khi màn hình máy tính đủ rộng. Nếu phiên bản backend hiện tại đã là bản xin ý kiến Tiến/Công mật khẩu 0112, chỉ thay giao diện thì cần bốn tệp: **site/campuses.js**, **site/campus-compact.css** (mới), **site/index.html**, **site/app.js**. Không thay các biến mật khẩu hoặc quyền khi cập nhật bốn tệp này.
+1. **Mã ứng dụng:** cập nhật toàn bộ mã gói lên repository đang nối Netlify, chờ Published. Gói này đã thêm lớp đăng nhập app4 nên không chỉ cập nhật bốn tệp giao diện như bản cũ; đọc DANG-NHAP-APP4.md. Đã bỏ dòng vàng; Tổng quan thu gọn và Phòng thực hành có hai bảng cạnh nhau khi màn hình máy tính đủ rộng.
 2. **Dữ liệu:** sao lưu dòng **main** của bảng **kths_app_state**. Mở tệp **supabase/005_bo_sung_co_so_3_mot_lan.sql** trong gói, sao chép toàn bộ vào Supabase SQL Editor của đúng project đang dùng, rồi Run. Không chạy reset-loans.sql, không xóa dòng main. Tệp 005 đã gộp việc bổ sung cơ sở, phòng, phương tiện; nếu chạy 005 thì không cần chạy thêm 003/004.
 
 Sau khi chạy SQL, kết quả phải có:
