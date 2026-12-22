@@ -41,7 +41,7 @@
   function loadScript(src){
     return new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      script.src=src;script.async=false;
+      script.src=`${src}?v=ui-refresh-4`;script.async=false;
       script.onload=resolve;script.onerror=()=>reject(Error('Không tải được '+src+'. Vui lòng tải lại trang.'));
       document.body.append(script);
     });

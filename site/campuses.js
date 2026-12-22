@@ -39,7 +39,10 @@
     field.append(caption, select);
     return field;
   }
-  document.getElementById('overviewView')?.prepend(selector('overviewCampus', 'Thống kê theo cơ sở'));
+  const overview = document.getElementById('overviewView');
+  const overviewMetrics = overview?.querySelector('.metrics-grid');
+  if (overviewMetrics) overviewMetrics.after(selector('overviewCampus', 'Thống kê theo cơ sở'));
+  else overview?.prepend(selector('overviewCampus', 'Thống kê theo cơ sở'));
   document.querySelector('.equipment-filters')?.prepend(selector('equipmentCampus', 'Cơ sở phương tiện'));
   document.getElementById('borrowEquipmentGroups')?.before(selector('borrowEquipmentCampus', 'Cơ sở cấp phương tiện'));
   const style = document.createElement('style');
