@@ -9,9 +9,9 @@
 ## Quyền sử dụng
 
 - Xem dữ liệu: bắt buộc có phiên đăng nhập web app4 hợp lệ. Hai tài khoản chỉ cấp quyền vào app, không cấp quyền quản lý.
-- Mở phiếu mượn và gửi yêu cầu trả: mật khẩu 3103.
-- Quản lý Cơ sở 3: khai báo Cao Duy Học, mật khẩu 1807.
-- Quản lý Cơ sở 4: khai báo Trần Xuân Huấn, mật khẩu 1807.
+- Người mượn tự chọn mật khẩu gồm 4 chữ số khi mở phiếu. Khi trả phương tiện, nhập lại mật khẩu của phiếu đó.
+- Quản lý Cơ sở 3: khai báo Cao Duy Học, mật khẩu 3103.
+- Quản lý Cơ sở 4: khai báo Trần Xuân Huấn, mật khẩu 3103.
 - Khi Học/Huấn xin ý kiến: CS3 là Đỗ Trung Tiến, CS4 là Lê Văn Công, mật khẩu 0112. Chỉ người đã được chỉ định mới cho ý kiến, sau đó quản lý quyết định cuối; đang chờ thì không được bỏ qua. Người cho ý kiến không có quyền sửa/xóa/duyệt cuối.
 - Quản lý chỉ được thêm/sửa/xóa, nhập danh sách, duyệt/từ chối, giao và xác nhận đã trả ở đúng cơ sở. Máy chủ kiểm tra từng lệnh; chỉ ẩn/hiện nút trên giao diện không cấp quyền ghi.
 - Tên và mật khẩu dùng chung không chứng minh danh tính thực tế; nhật ký ghi tên khai báo. Mật khẩu bốn số dễ đoán; chỉ chia sẻ cho người được phép.
@@ -26,11 +26,11 @@ Dữ liệu vận hành online là dòng main của kths_app_state, không phả
 
 1. Sao lưu dòng main đang dùng.
 2. Cập nhật toàn bộ nội dung gói lên GitHub nối với Netlify. Root có package.json, package-lock.json, netlify.toml, site, netlify/functions. Không dùng Netlify Drop cho riêng site.
-3. Netlify giữ SUPABASE_URL và SUPABASE_SERVICE_ROLE_KEY. Khóa chỉ nằm ở server. Có thể đặt KTHS_ACTION_SECRET dài/ngẫu nhiên riêng; nếu không đặt, server ký token bằng service-role key. Biến mật khẩu tùy chọn: KTHS_MANAGER_ACTION_PASSWORD (1807), KTHS_APPROVER_ACTION_PASSWORD (0112, giữ số 0 đầu), KTHS_BORROW_ACTION_PASSWORD (3103).
+3. Netlify giữ SUPABASE_URL và SUPABASE_SERVICE_ROLE_KEY. Khóa chỉ nằm ở server. Có thể đặt KTHS_ACTION_SECRET dài/ngẫu nhiên riêng; nếu không đặt, server ký token bằng service-role key. Biến mật khẩu tùy chọn: KTHS_MANAGER_ACTION_PASSWORD (3103), KTHS_APPROVER_ACTION_PASSWORD (0112, giữ số 0 đầu).
 4. Chờ Published. Đăng nhập bằng một trong hai tài khoản app4; RLS giữ nguyên. Không cần đăng nhập Supabase Auth trên giao diện. Chỉ Function giữ service-role key được đọc/ghi document sau kiểm tra phiên và quyền thao tác.
 5. Nếu project mới, chạy supabase/001_schema.sql để tạo cấu trúc, rồi mở site để khởi tạo dữ liệu đóng kèm. Không cần tạo 9 tài khoản Auth.
 6. Project cũ đã đủ dữ liệu CS3: không cần thêm SQL. Nếu chưa có CS3: sau khi sao lưu và deploy, chạy supabase/005_bo_sung_co_so_3_mot_lan.sql để bổ sung cả phòng và phương tiện trong một giao dịch. Không cần chạy thêm 003/004, không reset phiếu.
-7. Mở cửa sổ ẩn danh phải thấy Đăng nhập; chưa đăng nhập API state/events cũng trả 401. Sau đăng nhập topbar có Đăng xuất, không có bộ chọn tài khoản cá nhân. Mở Tạo phiếu vẫn hỏi 3103; quản lý đúng tên/cơ sở và 1807; cho ý kiến đúng người và 0112; sai cơ sở trả 403.
+7. Mở cửa sổ ẩn danh phải thấy Đăng nhập; chưa đăng nhập API state/events cũng trả 401. Sau đăng nhập topbar có Đăng xuất, không có bộ chọn tài khoản cá nhân. Mở phiếu và tự đặt mật khẩu 4 chữ số cho lần mượn đó; quản lý đúng tên/cơ sở và 3103; cho ý kiến đúng người và 0112; sai cơ sở trả 403.
 
 Các file setup-auth-users.cjs, supabase-auth.js và schema profiles là tài liệu/mã tương thích cũ, không được nạp hay sử dụng trong luồng giao diện hiện tại; không dùng chúng để cấp quyền cho bản này.
 

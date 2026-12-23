@@ -13,7 +13,7 @@ Mật khẩu **0506** là chuỗi gồm bốn ký tự, giữ số 0 đầu. Hai
 2. Phiên đăng nhập tối đa 8 giờ, lưu bằng cookie **HttpOnly, SameSite=Strict** và **Secure trên Netlify HTTPS**; JavaScript không đọc token phiên, không lưu mật khẩu đăng nhập trong localStorage/sessionStorage.
 3. Có nút **Đăng xuất**; đăng xuất xóa cookie và tải lại màn hình đăng nhập, đóng kết nối dữ liệu. Tab khác sẽ bị chặn ở yêu cầu API kế tiếp/khi mở lại tab. Bản đã tải xuống/chụp ảnh không thể thu hồi.
 4. Chưa đăng nhập, API state/events/action-unlock/commands/uploads/import/media đều trả 401, dù truy cập trực tiếp bằng URL. File source-data.js public chỉ còn cấu trúc rỗng, không có phương tiện/phòng. Dữ liệu seed nằm phía máy chủ. Phiên đăng nhập không bao giờ tự cấp token thao tác.
-5. Tạo phiếu vẫn nhập 3103 và khai báo đầy đủ. Quản lý CS3 Cao Duy Học / 1807; CS4 Trần Xuân Huấn / 1807. Khi được xin ý kiến: CS3 Đỗ Trung Tiến / 0112; CS4 Lê Văn Công / 0112; quản lý quyết định cuối như bản trước.
+5. Khi mở phiếu, người mượn tự chọn 4 chữ số để dùng khi trả và khai báo đầy đủ. Quản lý CS3 Cao Duy Học / 3103; CS4 Trần Xuân Huấn / 3103. Khi được xin ý kiến: CS3 Đỗ Trung Tiến / 0112; CS4 Lê Văn Công / 0112; quản lý quyết định cuối như bản trước.
 
 Đây là hai tài khoản dùng chung do máy chủ ứng dụng xác thực, **không cần tạo thêm người dùng trong Supabase Authentication**. Không thay/xóa hồ sơ Auth cũ. Nhật ký xử lý vẫn ghi người khai báo được xác thực theo từng thao tác; tên tài khoản truy cập không chứng minh người thao tác thực tế.
 
