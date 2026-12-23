@@ -1663,6 +1663,14 @@ table { width: 100%; border-collapse: collapse; min-width: 570px; }.usage-panel 
   min-width: 0;
 }
 
+#createBorrowView .field-help {
+  display: block;
+  margin-top: -8px;
+  color: #60747d;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 #createBorrowView .borrow-date-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

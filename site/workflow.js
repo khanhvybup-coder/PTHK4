@@ -46,25 +46,25 @@
   }
 
   const statusMeta = {
-    pending_manager: { label: 'Chờ cán bộ quản lý', css: 'warning', filter: 'approval' },
+    pending_manager: { label: 'Chờ duyệt', css: 'warning', filter: 'approval' },
     pending_leader: { label: 'Chờ ý kiến lãnh đạo', css: 'warning', filter: 'approval' },
     leader_opinion_returned: { label: 'Đã có ý kiến lãnh đạo', css: 'info', filter: 'approval' },
-    approved: { label: 'Đã duyệt', css: 'success', filter: 'approval' },
+    approved: { label: 'Đã duyệt mượn', css: 'success', filter: 'approval' },
     rejected: { label: 'Đã từ chối', css: 'danger', filter: 'rejected' },
-    borrowing: { label: 'Đang mượn', css: 'info', filter: 'borrowing' },
-    overdue: { label: 'Quá hạn', css: 'danger', filter: 'overdue' },
-    return_pending: { label: 'Chờ xác nhận trả', css: 'return-pending', filter: 'borrowing' },
-    returned: { label: 'Đã trả', css: 'neutral', filter: 'returned' }
+    borrowing: { label: 'Đang mượn phương tiện', css: 'info', filter: 'borrowing' },
+    overdue: { label: 'Quá hạn trả phương tiện', css: 'danger', filter: 'overdue' },
+    return_pending: { label: 'Chờ xác nhận trả phương tiện', css: 'return-pending', filter: 'borrowing' },
+    returned: { label: 'Đã trả phương tiện', css: 'neutral', filter: 'returned' }
   };
 
   const eventLabels = {
-    submit: 'Đăng ký mượn phòng và phương tiện',
+    submit: 'Tạo phiếu mượn',
     request_leader: 'Cán bộ quản lý gửi xin ý kiến lãnh đạo',
     leader_opinion: 'Lãnh đạo gửi ý kiến về cán bộ quản lý',
     manager_decide: 'Cán bộ quản lý đưa ra quyết định cuối cùng',
-    confirm_handoff: 'Cán bộ quản lý xác nhận giao',
-    request_return: 'Người sử dụng gửi trả phòng và phương tiện',
-    confirm_return: 'Cán bộ quản lý xác nhận đã trả'
+    confirm_handoff: 'Cán bộ quản lý xác nhận giao phương tiện',
+    request_return: 'Người mượn gửi yêu cầu trả phương tiện',
+    confirm_return: 'Cán bộ quản lý xác nhận đã trả phương tiện'
   };
 
   function escapeHtml(value) {
@@ -265,7 +265,7 @@
     document.querySelectorAll('.borrow-status-filter').forEach((item) => {
       item.classList.toggle('active', item.dataset.statusFilter === filter);
     });
-    switchTo('borrowView', 'Quản lý Mượn - Trả');
+    switchTo('borrowView', 'Mượn - Trả phương tiện');
     renderLoanTable();
   }
 
@@ -306,10 +306,10 @@
     const counts = { all: 0, approval: 0, borrowing: 0, overdue: 0, returned: 0, rejected: 0 };
     const filterLabels = {
       all: 'Tất cả',
-      approval: 'Duyệt cho mượn',
-      borrowing: 'Đang mượn',
+    approval: 'Duyệt mượn',
+    borrowing: 'Đang mượn phương tiện',
       overdue: 'Quá hạn',
-      returned: 'Đã trả',
+    returned: 'Đã trả phương tiện',
       rejected: 'Đã từ chối'
     };
     state.loans.forEach((loan) => {
@@ -365,13 +365,13 @@
     if(window.KTHS_ACTION_MODE && status==='pending_leader'){
       primary=actionButton('leader-opinion',id,'✓','Cho ý kiến')+actionButton('request-opinion',id,'↗','Gửi lại xin ý kiến');
     } else if (currentRole === 'manager' && status === 'pending_manager') {
-      primary = actionButton('approve', id, '✓', 'Duyệt cho mượn');
+      primary = actionButton('approve', id, '✓', 'Duyệt mượn');
     } else if (currentRole === 'manager' && status === 'leader_opinion_returned') {
       primary = actionButton('manager-decision', id, '✓', 'Quyết định cuối');
     } else if (currentRole === 'manager' && status === 'approved') {
       primary = actionButton('handoff', id, '→', 'Xác nhận giao');
     } else if (currentRole === 'manager' && status === 'return_pending') {
-      primary = actionButton('return-confirm', id, '✓', 'Xác nhận đã trả');
+      primary = actionButton('return-confirm', id, '✓', 'Xác nhận đã trả phương tiện');
     } else if (currentRole === 'approver' && status === 'pending_leader' && assignedLeader(loan) === actorKey) {
       primary = actionButton('leader-opinion', id, '✓', 'Cho ý kiến');
     } else if (status === 'borrowing' && (window.KTHS_ACTION_MODE || borrowerKey(loan) === actorKey)) {
@@ -639,7 +639,7 @@
     if(window.KTHS_ACTION_MODE)actionHeaders=await window.KTHSAccess.prepareCommand(type,{loan,payload});
     if (window.KTHSIsAuthenticated && window.KTHSIsAuthenticated() !== true) {
       window.KTHSRequireAuthentication?.();
-      const error = new Error('AUTH_REQUIRED');
+    const error = new Error('AUTH_REQUIRED');
       error.code = 'AUTH_REQUIRED';
       throw error;
     }
@@ -826,11 +826,11 @@
 
   function notificationLabel(action) {
     return {
-      approve: 'Duyệt cho mượn',
+    approve: 'Duyệt mượn',
       'manager-decision': 'Quyết định cuối',
       'leader-opinion': 'Cho ý kiến',
       handoff: 'Xác nhận giao',
-      'return-confirm': 'Xác nhận đã trả',
+    'return-confirm': 'Xác nhận đã trả phương tiện',
       'return-request': 'Gửi yêu cầu trả',
       'borrower-approved': 'Phiếu mượn đã được duyệt',
       'borrower-rejected': 'Phiếu mượn đã bị từ chối'
@@ -908,7 +908,7 @@
       const account=document.getElementById('borrowerAccountField');if(account)account.hidden=true;
       const fields=document.getElementById('externalBorrowerFields');if(fields)fields.hidden=false;
       const borrower=document.getElementById('borrowerName');if(borrower){borrower.disabled=true;borrower.required=false;}
-      for(const id of ['externalOrganization','externalBorrowerName','borrowNote','borrowEquipmentCampus']){const input=document.getElementById(id);if(input)input.required=true;}
+      for(const id of ['externalOrganization','externalBorrowerName','borrowEquipmentCampus']){const input=document.getElementById(id);if(input)input.required=true;}
       return;
     }
     const today = localIsoDate();
@@ -955,20 +955,21 @@
       purpose: document.getElementById('borrowPurpose')?.value.trim() || '',
       borrowDate: document.getElementById('borrowDate')?.value || '',
       expectedReturnDate: document.getElementById('expectedReturnDate')?.value || '',
-      note: document.getElementById('borrowNote')?.value.trim() || '',
+      note: '',
       equipment
     };
   }
 
   async function submitBorrow() {
     if (!window.KTHSRequireAuthentication?.()) return;
+    if (!borrowForm?.reportValidity()) return;
     const payload = collectBorrowPayload();
     if(window.KTHS_ACTION_MODE){
       if(!borrowForm.reportValidity())return;
-      if(!payload.externalBorrowerName||!payload.externalOrganization||!payload.note||!payload.campus)return notify('Vui lòng nhập đầy đủ người mượn, đơn vị, ghi chú và cơ sở.');
+      if(!payload.externalBorrowerName||!payload.externalOrganization||!payload.campus)return notify('Vui lòng nhập đầy đủ người mượn, đơn vị và cơ sở.');
     }
     if (!payload.room || !payload.purpose || !payload.borrowDate || !payload.expectedReturnDate) {
-      return notify('Vui lòng nhập đầy đủ phòng, mục đích và thời gian mượn');
+      return notify('Vui lòng nhập đầy đủ phòng, mục đích và thời gian mượn phương tiện');
     }
     if (isExternalActor() && (!payload.externalOrganization || !payload.externalBorrowerName)) {
       return notify('Vui lòng nhập đầy đủ đơn vị và người mượn');
@@ -990,7 +991,7 @@
     if (invalidEquipment) return notify(`Số lượng ${invalidEquipment.name || 'phương tiện'} phải là số nguyên lớn hơn 0`);
     const overAvailable = payload.equipment.find((item) => Number.isFinite(item.available) && item.quantity > item.available);
     if (overAvailable) return notify(`${overAvailable.name || 'Phương tiện'} chỉ còn ${overAvailable.available} thiết bị có thể mượn`);
-    const result = await sendCommand('submit', { payload, success: 'Đã gửi phiếu đến cán bộ quản lý' });
+    const result = await sendCommand('submit', { payload, success: 'Đã gửi phiếu mượn đến cán bộ quản lý' });
     borrowForm?.reset();
     window.KTHSResetBorrowEquipmentSelection?.();
     resetBorrowFormDates();
@@ -1105,7 +1106,7 @@
       syncLeaderField();
       banner.hidden = true;
     }
-    switchTo('approvalView', mode === 'manager-final' ? 'Quyết định phiếu mượn (Quản lý phòng)' : 'Duyệt cho mượn (Quản lý phòng)');
+      switchTo('approvalView', mode === 'manager-final' ? 'Quyết định phiếu mượn phương tiện' : 'Duyệt mượn');
   }
 
   function ensureApprovalBanner() {
@@ -1148,7 +1149,7 @@
       result = await sendCommand('manager_decide', {
         loan,
         payload: { decision, note },
-        success: decision === 'approve' ? 'Đã duyệt cho mượn' : 'Đã từ chối phiếu mượn'
+        success: decision === 'approve' ? 'Đã duyệt mượn phương tiện' : 'Đã từ chối phiếu mượn phương tiện'
       });
       nextFilter = decision === 'reject' ? 'rejected' : 'approval';
     }
@@ -1372,7 +1373,7 @@
     if (date) date.value = localIsoDate();
     const body = document.getElementById('handoffEquipmentBody');
     if (body) body.innerHTML = equipmentRows(loan, true);
-    switchTo('handoffView', 'Xác nhận giao phòng và phương tiện');
+    switchTo('handoffView', 'Xác nhận giao phương tiện');
   }
 
   function collectFlowEquipment(bodyId) {
@@ -1408,7 +1409,7 @@
         note: document.getElementById('handoffNote')?.value.trim() || '',
         equipment: collectFlowEquipment('handoffEquipmentBody')
       },
-      success: 'Đã xác nhận giao phòng và phương tiện'
+      success: 'Đã xác nhận giao phương tiện'
     });
     showNextWorkflowStep(filterForLoan(result.loan, 'borrowing'));
   }
@@ -1472,8 +1473,8 @@
       addEquipment.disabled = managerConfirming;
     }
     const submit = document.getElementById('confirmReturn');
-    if (submit) submit.textContent = mode === 'manager-confirm' ? 'Xác nhận đã trả' : 'Xác nhận trả';
-    switchTo('returnView', mode === 'manager-confirm' ? 'Xác nhận đã trả phòng và phương tiện' : 'Trả phòng và phương tiện');
+    if (submit) submit.textContent = mode === 'manager-confirm' ? 'Xác nhận đã trả phương tiện' : 'Xác nhận trả phương tiện';
+    switchTo('returnView', mode === 'manager-confirm' ? 'Xác nhận đã trả phương tiện' : 'Trả phương tiện');
   }
 
   async function submitReturn() {
@@ -1494,7 +1495,7 @@
           generalNote,
           equipment: collectFlowEquipment('returnEquipmentBody')
         },
-        success: 'Đã xác nhận người sử dụng hoàn trả đầy đủ'
+        success: 'Đã xác nhận người mượn trả phương tiện đầy đủ'
       });
     } else {
       const date = document.getElementById('returnDate')?.value;
@@ -1508,7 +1509,7 @@
           note: document.getElementById('returnNote')?.value.trim() || '',
           equipment: collectFlowEquipment('returnEquipmentBody')
         },
-        success: 'Đã gửi thông tin trả đến cán bộ quản lý'
+        success: 'Đã gửi yêu cầu trả phương tiện đến cán bộ quản lý'
       });
     }
     showNextWorkflowStep(filterForLoan(result?.loan, managerConfirming ? 'returned' : 'borrowing'));
@@ -1724,7 +1725,7 @@
     updateRoleHint();
     const current = views.find((view) => !view.classList.contains('view-hidden'));
     if (['approvalView', 'handoffView', 'returnView', 'createBorrowView'].includes(current?.id)) {
-      switchTo('borrowView', 'Quản lý Mượn - Trả');
+      switchTo('borrowView', 'Mượn - Trả phương tiện');
     }
   }
 
@@ -1790,7 +1791,7 @@
         if (!window.KTHSRequireAuthentication?.()) return;
         rememberWorkflowOrigin();
         window.KTHSResetBorrowEquipmentSelection?.();
-        switchTo('createBorrowView', 'Tạo phiếu mượn');
+      switchTo('createBorrowView', 'Tạo phiếu mượn');
         setTimeout(resetBorrowFormDates, 0);
         return;
       }

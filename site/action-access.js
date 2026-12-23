@@ -27,23 +27,29 @@
       const d=document.createElement('dialog');
       d.className='action-auth-dialog';
       d.innerHTML='<form><header><h2></h2><button type="button" class="action-auth-close" aria-label="Đóng">×</button></header><p class="action-auth-hint"></p><label class="action-auth-campus">Cơ sở<select required><option value="">Chọn cơ sở</option><option>Cơ sở 3</option><option>Cơ sở 4</option></select></label><label class="action-auth-name">Họ và tên người quản lý<input type="text" maxlength="200" autocomplete="off" required placeholder="Nhập họ và tên đầy đủ"></label><label>Mật khẩu<input class="action-auth-password" type="password" maxlength="200" autocomplete="off" required></label><p class="action-auth-error" role="alert"></p><footer><button type="button" class="action-auth-cancel">Hủy</button><button type="submit">Xác nhận</button></footer></form>';
-      d.querySelector('h2').textContent=spec.kind==='approver'?'Xác thực cho ý kiến':spec.kind==='manager'?'Xác thực quản lý cơ sở':spec.purpose==='submit'?'Mở phiếu mượn':'Xác thực trả phương tiện';
+      d.querySelector('h2').textContent=spec.kind==='approver'?'Xác thực cho ý kiến':spec.kind==='manager'?'Xác thực quản lý cơ sở':spec.purpose==='submit'?'Mở phiếu mượn phương tiện':'Xác thực trả phương tiện';
       const campus=d.querySelector('select');
       const name=d.querySelector('.action-auth-name input');
       const password=d.querySelector('.action-auth-password');
       if(spec.kind==='borrower'){
         d.querySelector('.action-auth-campus').hidden=true;campus.required=false;
         d.querySelector('.action-auth-name').hidden=true;name.required=false;
-        d.querySelector('.action-auth-hint').textContent='Nhập mật khẩu mượn/trả để tiếp tục. Không cần tài khoản.';
+        password.maxLength=4;password.inputMode='numeric';password.pattern='[0-9]{4}';
+        d.querySelector('.action-auth-hint').textContent=spec.purpose==='request_return'?'Nhập mật khẩu đã tạo khi mở phiếu mượn này.':'Mật khẩu này sẽ gắn với phiếu và dùng khi trả phương tiện.';
       }else{
         campus.value=spec.campus||'';
         if(spec.campus)campus.disabled=true;
         const isApprover=spec.kind==='approver';
+        const fillDeclaredName=()=>{
+          name.value=isApprover?(approvers[campus.value]?.name||''):(managers[campus.value]||'');
+          name.readOnly=true;
+          name.setAttribute('aria-readonly','true');
+        };
         if(isApprover){
           const label=d.querySelector('.action-auth-name');
           if(label.firstChild?.nodeType===3)label.firstChild.textContent='Họ và tên người cho ý kiến';
         }
-        const hint=()=>{d.querySelector('.action-auth-hint').textContent=campus.value?campus.value+' — '+(isApprover?'người cho ý kiến: '+approvers[campus.value]?.name:'quản lý: '+managers[campus.value]):'Chọn cơ sở và khai báo đúng họ tên.';};
+        const hint=()=>{fillDeclaredName();d.querySelector('.action-auth-hint').textContent=campus.value?campus.value+' — '+(isApprover?'người cho ý kiến: '+approvers[campus.value]?.name:'quản lý: '+managers[campus.value]):'Chọn cơ sở để điền sẵn họ tên cán bộ.';};
         campus.addEventListener('change',hint);hint();
       }
       function finish(value){promptBusy=false;d.close();d.remove();resolve(value);}
@@ -92,17 +98,19 @@
     ensure,loanCampus,approverFor:(campus)=>approvers[campus],
     managerCampus:()=>activeGrant?.kind==='manager'?activeGrant.campus:null,
     prepareCommand:async(type,options)=>{
-      const grant=await ensure(specFor(type,options));
+      const spec=specFor(type,options);
+      const grant=await ensure(spec);
       if(!grant)throw Error('Đã hủy xác thực.');
+      if(type==='submit')options.payload.returnPinHash=grant.returnPinHash;
       return {'X-Kths-Action-Token':grant.token};
     },
     getAuthHeaders:()=>activeGrant?{'X-Kths-Action-Token':activeGrant.token}:{},
     resetBorrowForm(){
       const form=document.getElementById('borrowForm');form?.reset();
-      for(const id of ['externalBorrowerName','externalOrganization','borrowRoom','borrowPurpose','borrowDate','expectedReturnDate','borrowNote','borrowEquipmentCampus']){
+      for(const id of ['externalBorrowerName','externalOrganization','borrowRoom','borrowPurpose','borrowDate','expectedReturnDate','borrowEquipmentCampus']){
         const node=document.getElementById(id);if(node)node.value='';
       }
-      for(const id of ['externalBorrowerName','externalOrganization','borrowDate','expectedReturnDate','borrowNote','borrowEquipmentCampus']){const n=document.getElementById(id);if(n)n.required=true;}
+      for(const id of ['externalBorrowerName','externalOrganization','borrowDate','expectedReturnDate','borrowEquipmentCampus']){const n=document.getElementById(id);if(n)n.required=true;}
       const campus=document.getElementById('borrowEquipmentCampus');
       if(campus?.options[0])campus.options[0].textContent='Chọn cơ sở cấp phương tiện';
       window.KTHSCampuses.paintAll();

@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="campus-compact.css" />
     <link rel="stylesheet" href="login-gate.css" />
-    <link rel="stylesheet" href="visual-refresh.css?v=ui-refresh-19" />
+    <link rel="stylesheet" href="visual-refresh.css?v=ui-refresh-20" />
     <style>html.app-login-locked .app-shell{display:none!important}</style>
   </head>
   <body data-authenticated="true">
@@ -56,11 +56,11 @@
             </svg>
             <span>Phương tiện</span>
           </button>
-          <button class="nav-item" data-section="Quản lý Mượn - Trả" data-view="borrowView">
+          <button class="nav-item" data-section="Mượn - Trả phương tiện" data-view="borrowView">
             <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 7.5h18M16.5 3 21 7.5 16.5 12M21 16.5H3M7.5 12 3 16.5 7.5 21" />
             </svg>
-            <span>Quản lý Mượn - Trả</span>
+            <span>Mượn - Trả phương tiện</span>
           </button>
           <button class="nav-item" data-section="Thống kê - Báo cáo" data-view="reportsView">
             <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -293,17 +293,17 @@
 
             <div class="borrow-status-filters" role="group" aria-label="Lọc theo trạng thái">
               <button class="borrow-status-filter active" type="button" data-status-filter="all">Tất cả</button>
-              <button class="borrow-status-filter" type="button" data-status-filter="approval">Duyệt cho mượn</button>
-              <button class="borrow-status-filter" type="button" data-status-filter="borrowing">Đang mượn</button>
+              <button class="borrow-status-filter" type="button" data-status-filter="approval">Duyệt mượn</button>
+              <button class="borrow-status-filter" type="button" data-status-filter="borrowing">Đang mượn phương tiện</button>
               <button class="borrow-status-filter" type="button" data-status-filter="overdue">Quá hạn</button>
-              <button class="borrow-status-filter" type="button" data-status-filter="returned">Đã trả</button>
+              <button class="borrow-status-filter" type="button" data-status-filter="returned">Đã trả phương tiện</button>
               <button class="borrow-status-filter" type="button" data-status-filter="rejected">Đã từ chối</button>
             </div>
 
-            <div class="table-scroll borrow-table-scroll" tabindex="0" aria-label="Danh sách phiếu mượn - trả">
+            <div class="table-scroll borrow-table-scroll" tabindex="0" aria-label="Danh sách phiếu mượn và trả phương tiện">
               <table class="borrow-table">
                 <thead><tr><th>Mã phiếu</th><th>Người mượn</th><th>Mục đích mượn</th><th>Ngày mượn</th><th>Ngày trả dự kiến</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-                <tbody id="borrowTableBody"><tr><td colspan="7" class="source-empty-state">Đang tải luồng mượn - trả...</td></tr></tbody>
+                <tbody id="borrowTableBody"><tr><td colspan="7" class="source-empty-state">Đang tải danh sách phiếu mượn và trả phương tiện...</td></tr></tbody>
               </table>
             </div>
             <div class="borrow-footer"><span id="borrowResultCount">Đang tải danh sách phiếu...</span></div>
@@ -338,10 +338,6 @@
                       <option value="">Chọn phòng thực hành</option>
                     </select>
                   </label>
-                  <label class="form-field">
-                    <span>Mục đích mượn <b>*</b></span>
-                    <input id="borrowPurpose" class="form-control" type="text" maxlength="200" autocomplete="off" placeholder="Nhập mục đích mượn..." required />
-                  </label>
                 </div>
                 <div class="borrow-form-column">
                   <div class="borrow-date-row">
@@ -354,9 +350,9 @@
                       <input id="expectedReturnDate" class="form-control native-date-input" type="date" value="2025-05-16" required />
                     </label>
                   </div>
-                  <label class="form-field form-field-note">
-                    <span>Ghi chú</span>
-                    <textarea id="borrowNote" class="form-control" rows="3" placeholder="Nhập ghi chú (nếu không có, ghi Không)..." required></textarea>
+                  <label class="form-field">
+                    <span>Mục đích mượn <b>*</b></span>
+                    <input id="borrowPurpose" class="form-control" type="text" maxlength="200" autocomplete="off" placeholder="Nhập mục đích mượn..." required />
                   </label>
                 </div>
               </div>
@@ -396,7 +392,7 @@
 
               <div class="borrow-form-actions">
                 <button class="form-cancel" id="cancelBorrow" type="button">Hủy</button>
-                <button class="primary-button form-submit" type="submit">Gửi phiếu</button>
+                <button class="primary-button form-submit" type="submit">Gửi phiếu mượn</button>
               </div>
             </form>
           </section>
@@ -510,7 +506,7 @@
             <button class="workflow-back-button" type="button" data-workflow-action="back" aria-label="Quay l&#7841;i giao di&#7879;n tr&#432;&#7899;c" title="Quay l&#7841;i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg><span>Quay l&#7841;i</span></button>
           </div>
           <section class="panel return-stepper-panel">
-            <div class="return-step active"><span>1</span><strong>Trả phòng và phương tiện</strong></div>
+            <div class="return-step active"><span>1</span><strong>Trả phương tiện</strong></div>
             <div class="return-step-line"></div>
             <div class="return-step" id="returnConfirmStep"><span>2</span><strong>Xác nhận</strong></div>
           </section>
@@ -547,7 +543,7 @@
               <label class="form-field return-note-field"><span>Ghi chú</span><textarea class="form-control" id="returnGeneralNote" rows="3" placeholder="Nhập ghi chú..."></textarea></label>
             </div>
             <label class="form-field return-note-field" id="returnTeacherNoteField"><span id="returnNoteLabel">GV ghi nhận tình trạng (nếu có)</span><textarea class="form-control" id="returnNote" rows="3" placeholder="Nhập tình trạng phương tiện..."></textarea></label>
-            <div class="return-actions"><button class="form-cancel" id="cancelReturn" type="button">Hủy</button><button class="return-submit" id="confirmReturn" type="button">Xác nhận trả</button></div>
+              <div class="return-actions"><button class="form-cancel" id="cancelReturn" type="button">Hủy</button><button class="return-submit" id="confirmReturn" type="button">Xác nhận trả phương tiện</button></div>
           </section>
         </div>
 
@@ -580,7 +576,7 @@
               <div class="report-date-range"><span>Từ ngày - Đến ngày</span><div class="report-date-range-fields"><label><span class="sr-only">Từ ngày</span><input id="reportStartDate" class="form-control native-date-input" type="date" /></label><label><span class="sr-only">Đến ngày</span><input id="reportEndDate" class="form-control native-date-input" type="date" /></label></div></div>
               <label><span>Phòng thực hành</span><select id="reportRoom"><option>Tất cả</option></select></label>
               <label><span>Phương tiện</span><select id="reportEquipment"><option>Tất cả</option></select></label>
-              <label><span>Trạng thái</span><select id="reportStatus"><option>Tất cả</option><option>Đã trả</option></select></label>
+              <label><span>Trạng thái</span><select id="reportStatus"><option>Tất cả</option><option>Đã trả phương tiện</option></select></label>
               <label class="report-search"><span class="sr-only">Tìm kiếm</span><span class="search-field"><input id="reportSearch" type="search" placeholder="Tìm kiếm mã phiếu, người mượn..." /><b aria-hidden="true">⌕</b></span></label>
               <div class="report-export-wrap">
                 <button class="report-export" id="exportReport" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="reportExportMenu"><span aria-hidden="true">▣</span> Xuất báo cáo</button>
@@ -646,6 +642,6 @@
     </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
     <script src="deploy-config.js"></script>
-    <script src="login-gate.js?v=ui-refresh-4"></script>
+    <script src="login-gate.js?v=ui-refresh-8"></script>
   </body>
 </html>
