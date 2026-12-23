@@ -6,6 +6,7 @@ const MANAGER_COMMANDS=new Set(['create_room','update_room','delete_room','creat
 const campusOf=(item)=>['Cơ sở 3','Cơ sở 4'].includes(item?.campus)?item.campus:/Cơ sở 3/i.test(item?.room||item?.name||'')?'Cơ sở 3':'Cơ sở 4';
 function createActionAccess({ApiError,executeCommand,secret}) {
   const signingKey=secret || crypto.randomBytes(32).toString('hex');
+  const returnPinSecret=process.env.KTHS_RETURN_PIN_SECRET||process.env.KTHS_ACTION_SECRET||process.env.SUPABASE_SERVICE_ROLE_KEY||'kths-return-pin-development-key';
   const attempts=new Map();
   const fail=(condition,status,code,message)=>{if(condition)throw new ApiError(status,code,message);};
   const equal=(a,b)=>crypto.timingSafeEqual(crypto.createHash('sha256').update(String(a)).digest(),crypto.createHash('sha256').update(String(b)).digest());
@@ -21,7 +22,7 @@ function createActionAccess({ApiError,executeCommand,secret}) {
     fail(!['manager','approver','borrower'].includes(principal.kind),401,'ACTION_AUTH_INVALID','Xác thực không hợp lệ.');
     return principal;
   }
-  function unlock(input,client='local') {
+  function unlock(input,client='local',state=null) {
     const now=Date.now();
     for(const [key,value] of attempts)if(value.until<now)attempts.delete(key);
     fail(attempts.size>10000,429,'TRY_LATER','Vui lòng thử lại sau.');
@@ -34,7 +35,7 @@ function createActionAccess({ApiError,executeCommand,secret}) {
     if(input.kind==='manager'||input.kind==='approver'){
       const manager=(input.kind==='manager'?MANAGERS:APPROVERS)[input.campus];
       const name=String(input.name||'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('vi');
-      const password=input.kind==='manager'?(process.env.KTHS_MANAGER_ACTION_PASSWORD||'1807'):(process.env.KTHS_APPROVER_ACTION_PASSWORD||'0112');
+      const password=input.kind==='manager'?(process.env.KTHS_MANAGER_ACTION_PASSWORD||'3103'):(process.env.KTHS_APPROVER_ACTION_PASSWORD||'0112');
       fail(!manager||name!==manager.name.toLocaleLowerCase('vi')||!equal(input.password,password),403,'ACTION_ACCESS_DENIED','Họ tên, cơ sở hoặc mật khẩu không đúng.');
       principal={...principal,campus:input.campus,actorKey:manager.id,name:manager.name};
       if(input.kind==='approver'){
@@ -42,9 +43,15 @@ function createActionAccess({ApiError,executeCommand,secret}) {
         principal.loanId=input.loanId.trim();
       }
     }else{
-      fail(!equal(input.password,process.env.KTHS_BORROW_ACTION_PASSWORD||'3103'),403,'ACTION_ACCESS_DENIED','Mật khẩu mượn/trả không đúng.');
       fail(!['submit','request_return'].includes(input.purpose),400,'VALIDATION_ERROR','Mục đích xác thực không hợp lệ.');
-      principal={...principal,purpose:input.purpose,loanId:String(input.loanId||'').slice(0,100)};
+      if(input.purpose==='submit')fail(typeof input.password!=='string'||!/^[0-9]{4}$/.test(input.password),400,'VALIDATION_ERROR','Mật khẩu trả phương tiện phải gồm đúng 4 chữ số.');
+      if(input.purpose==='request_return'){
+        const loan=state?.loans?.find(item=>item.id===String(input.loanId||''));
+        const supplied=crypto.createHmac('sha256',returnPinSecret).update(String(input.password||'')).digest();
+        const expected=Buffer.from(String(loan?.returnPinHash||''),'hex');
+        fail(!loan||!loan.returnPinHash||!crypto.timingSafeEqual(supplied,expected),403,'ACTION_ACCESS_DENIED','Mật khẩu trả phương tiện không đúng với phiếu này.');
+      }
+      principal={...principal,purpose:input.purpose,loanId:String(input.loanId||'').slice(0,100),...(input.purpose==='submit'?{returnPinHash:crypto.createHmac('sha256',returnPinSecret).update(input.password).digest('hex')}:{})};
     }
     attempts.delete(key);
     const body=Buffer.from(JSON.stringify(principal)).toString('base64url');
@@ -77,9 +84,11 @@ function createActionAccess({ApiError,executeCommand,secret}) {
     const type=command.type;
     const loan=state.loans.find(l=>l.id===(command.loanId||payload.loanId));
     if(type==='submit'){
-      fail(principal.kind!=='borrower'||principal.purpose!=='submit',403,'ACTION_FORBIDDEN','Cần mật khẩu mượn để gửi phiếu.');
-      for(const key of ['externalBorrowerName','externalOrganization','room','purpose','borrowDate','expectedReturnDate','note','campus']){
-        fail(typeof payload[key]!=='string'||!payload[key].trim(),400,'REQUIRED_FIELD','Vui lòng khai báo đầy đủ người mượn, đơn vị, phòng, mục đích, ngày, ghi chú và cơ sở.');
+      fail(principal.kind!=='borrower'||principal.purpose!=='submit',403,'ACTION_FORBIDDEN','Cần xác thực mượn phương tiện để gửi phiếu.');
+      fail(!/^[a-f0-9]{64}$/.test(String(principal.returnPinHash||'')),403,'ACTION_FORBIDDEN','Mật khẩu trả phương tiện chưa được xác thực.');
+      payload.returnPinHash=principal.returnPinHash;
+      for(const key of ['externalBorrowerName','externalOrganization','room','purpose','borrowDate','expectedReturnDate','campus']){
+        fail(typeof payload[key]!=='string'||!payload[key].trim(),400,'REQUIRED_FIELD','Vui lòng khai báo đầy đủ người mượn, đơn vị, phòng, mục đích, ngày và cơ sở.');
       }
       fail(!MANAGERS[payload.campus],400,'INVALID_CAMPUS','Vui lòng chọn cơ sở cấp phương tiện.');
       fail(!Array.isArray(payload.equipment)||!payload.equipment.length,400,'REQUIRED_FIELD','Vui lòng chọn phương tiện và số lượng.');

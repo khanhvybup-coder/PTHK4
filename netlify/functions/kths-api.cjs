@@ -287,7 +287,7 @@ async function route(event) {
 
   if(endpoint==='action-unlock'){
     if(method!=='POST')throw new ApiError(405,'METHOD_NOT_ALLOWED','Chỉ hỗ trợ POST.');
-    return json(200,actionAccess.unlock(parseJsonBody(event),event.headers?.['x-nf-client-connection-ip']||event.headers?.['x-forwarded-for']||'unknown'));
+    return json(200,actionAccess.unlock(parseJsonBody(event),event.headers?.['x-nf-client-connection-ip']||event.headers?.['x-forwarded-for']||'unknown',await ensureState()));
   }
 
   if (endpoint === 'session') {

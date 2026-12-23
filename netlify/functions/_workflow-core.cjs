@@ -5,6 +5,7 @@ const crypto = require('crypto');
 const vm = require('vm');
 
 const fsp = fs.promises;
+const returnPinSecret = process.env.KTHS_RETURN_PIN_SECRET || process.env.KTHS_ACTION_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || 'kths-return-pin-development-key';
 const root = process.env.KTHS_STATIC_ROOT
   ? path.resolve(process.env.KTHS_STATIC_ROOT)
   : path.resolve(__dirname, '../outputs/khoa-ky-thuat-hinh-su-dashboard');
@@ -781,6 +782,9 @@ function applyCommand(state, command, actorId, actor, now) {
     const externalBorrowerName = textValue(payload.externalBorrowerName, 'externalBorrowerName', { required: externalBorrower, max: 200 });
     const borrowDate = dateValue(payload.borrowDate, 'borrowDate', { required: true });
     const expectedReturnDate = dateValue(payload.expectedReturnDate, 'expectedReturnDate', { required: true });
+    const returnPinHash = textValue(payload.returnPinHash, 'returnPinHash', { required: true, max: 64 });
+    fail(!/^[a-f0-9]{64}$/.test(returnPinHash), 400, 'VALIDATION_ERROR', 'Mật khẩu trả phương tiện chưa được xác thực.', { field: 'returnPinHash' });
+    delete payload.returnPinHash;
     fail(expectedReturnDate < borrowDate, 400, 'VALIDATION_ERROR', 'Ngày trả dự kiến không được sớm hơn ngày mượn.', { field: 'expectedReturnDate' });
     const equipment = equipmentValue(payload.equipment, { required: true });
     validateCatalogEquipment(state, equipment, { checkAvailability: true, requireLendable: true });
@@ -799,6 +803,7 @@ function applyCommand(state, command, actorId, actor, now) {
       purpose: textValue(payload.purpose, 'purpose', { required: true, max: 500 }),
       borrowDate,
       expectedReturnDate,
+      returnPinHash,
       note: textValue(payload.note, 'note', { max: 2000 }),
       equipment,
       status: 'pending_manager',
